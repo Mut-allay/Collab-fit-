@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useOnboardingStore } from "@/store/onboardingStore";
+import { useAuth } from "@/contexts/AuthContext";
+import { connectGoogleFit } from "@/overhaul/lib/googleFit";
 import OnboardingStep1 from "./OnboardingStep1";
 import OnboardingStep2 from "./OnboardingStep2";
 import OnboardingStep3 from "./OnboardingStep3";
@@ -14,6 +16,7 @@ export default function OnboardingFlow() {
   const { step, metrics, updateMetrics, setStep, reset } = useOnboardingStore();
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
 
   const handleUpdateMetrics = (data: Partial<OnboardingMetrics>) =>
     updateMetrics(data);
@@ -36,7 +39,11 @@ export default function OnboardingFlow() {
   };
 
   const handleBack = () => {
-    if (step > 1) setStep(step - 1);
+    if (step > 1) {
+      setStep(step - 1);
+    } else {
+      navigate("/");
+    }
   };
 
   const commonProps = {
@@ -45,7 +52,7 @@ export default function OnboardingFlow() {
     onBack: handleBack,
     onContinue: handleContinue,
     onComplete: handleComplete,
-    onConnectGoogleFit: () => console.log("Connecting Google Fit..."),
+    onConnectGoogleFit: () => connectGoogleFit(currentUser?.uid ?? ""),
     isLoading,
   };
 
