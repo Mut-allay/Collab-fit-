@@ -55,13 +55,11 @@ function ActiveWorkoutRoute() {
 }
 
 function CorporateRoute() {
-  const navigate = useNavigate();
-  return <CorporateHub onNavigate={createOverhaulNavigate(navigate)} />;
+  return <CorporateHub />;
 }
 
 function ChallengesRoute() {
-  const navigate = useNavigate();
-  return <TeamChallenges onNavigate={createOverhaulNavigate(navigate)} />;
+  return <TeamChallenges />;
 }
 
 function OnboardingRoute() {

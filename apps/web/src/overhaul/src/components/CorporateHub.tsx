@@ -8,14 +8,8 @@ import {
   Bike,
   Activity,
 } from "lucide-react";
-import { ScreenState } from "@/overhaul/src/types";
 
-interface CorporateHubProps {
-  onNavigate: (screen: ScreenState) => void;
-  key?: string;
-}
-
-export default function CorporateHub({}: CorporateHubProps) {
+export default function CorporateHub() {
   const employees = [
     {
       rank: "01",

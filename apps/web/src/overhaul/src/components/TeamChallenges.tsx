@@ -12,14 +12,8 @@ import {
   Plus,
   ChevronRight
 } from "lucide-react";
-import { ScreenState } from "@/overhaul/src/types";
 
-interface TeamChallengesProps {
-  onNavigate: (screen: ScreenState) => void;
-  key?: string;
-}
-
-export default function TeamChallenges({}: TeamChallengesProps) {
+export default function TeamChallenges() {
   return (
     <div className="min-h-screen bg-background text-on-surface font-body pb-32 selection:bg-primary-container selection:text-on-primary-container">
       {/* Top Bar */}

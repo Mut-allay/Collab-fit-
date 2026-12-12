@@ -58,12 +58,10 @@ function ActiveWorkoutPage() {
   return <ActiveWorkout onNavigate={nav} />;
 }
 function CorporatePage() {
-  const nav = createOverhaulNavigate(useNavigate());
-  return <CorporateHub onNavigate={nav} />;
+  return <CorporateHub />;
 }
 function ChallengesPage() {
-  const nav = createOverhaulNavigate(useNavigate());
-  return <TeamChallenges onNavigate={nav} />;
+  return <TeamChallenges />;
 }
 
 const router = createBrowserRouter([
