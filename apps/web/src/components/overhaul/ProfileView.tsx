@@ -9,6 +9,8 @@ import {
   initiateGoogleFitConnect,
   disconnectGoogleFit,
   syncGoogleFitNow,
+  connectErrorMessage,
+  SyncError,
 } from "@/lib/googleFitService";
 
 export default function ProfileView() {
@@ -23,11 +25,11 @@ export default function ProfileView() {
     if (!googleFit) return;
     if (googleFit === "connected") {
       toast.success(
-        "Google Fit connected! Your activity will sync automatically."
+        "Google Health connected! Your activity will sync automatically."
       );
       void updateUserProfile({ googleFitConnected: true });
     } else if (googleFit === "error") {
-      toast.error("Could not connect Google Fit. Please try again.");
+      toast.error(connectErrorMessage(searchParams.get("reason")));
     }
     setSearchParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -45,7 +47,7 @@ export default function ProfileView() {
       const idToken = await currentUser.getIdToken();
       await disconnectGoogleFit(idToken);
       await updateUserProfile({ googleFitConnected: false });
-      toast.success("Google Fit disconnected.");
+      toast.success("Google Health disconnected.");
     } catch {
       toast.error("Failed to disconnect. Please try again.");
     } finally {
@@ -62,8 +64,11 @@ export default function ProfileView() {
       await updateUserProfile({});
       await queryClient.invalidateQueries({ queryKey: ["dailyActivityLogs"] });
       toast.success("Sync complete!");
-    } catch {
-      toast.error("Sync failed. Please try again.");
+    } catch (err) {
+      if (err instanceof SyncError && err.reconnectRequired) {
+        await updateUserProfile({}).catch(() => {});
+      }
+      toast.error(err instanceof Error ? err.message : "Sync failed. Please try again.");
     } finally {
       setIsSyncing(false);
     }
@@ -84,11 +89,12 @@ export default function ProfileView() {
             Connected services
           </span>
           <h2 className="font-headline text-2xl font-black mt-1 text-on-surface">
-            Google Fit
+            Google Health
           </h2>
           <p className="text-on-surface-variant font-body text-sm mt-2 max-w-md">
-            Sync steps and calories from Google Fit through our secure Render
-            API. Connect once; use Sync for an immediate refresh.
+            Sync steps, calories and distance measured by your phone or watch
+            through Google Health. Manually entered activity is not counted.
+            Connect once; use Sync for an immediate refresh.
           </p>
         </div>
         <div className="p-3 rounded-2xl bg-primary-container/15 border border-primary-container/30">
@@ -103,7 +109,7 @@ export default function ProfileView() {
             onClick={handleConnect}
             className="bg-kinetic-gradient text-on-primary-fixed font-headline font-black px-6 py-3 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-primary/20 active:scale-95 transition-transform"
           >
-            Connect Google Fit
+            Connect Google Health
           </button>
         ) : (
           <>

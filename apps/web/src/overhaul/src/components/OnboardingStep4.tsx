@@ -38,7 +38,7 @@ export default function OnboardingStep4({
     try {
       initiateGoogleFitConnect(currentUser.uid);
     } catch (error) {
-      console.error("Failed to initiate Google Fit connection:", error);
+      console.error("Failed to initiate Google Health connection:", error);
       setIsConnectingGoogleFit(false);
     }
   };
@@ -91,7 +91,7 @@ export default function OnboardingStep4({
             >
               <RefreshCw className={`w-5 h-5 ${isConnectingGoogleFit ? "animate-spin" : "group-hover/btn:rotate-180 transition-transform duration-500"}`} />
               <span className="font-label font-bold text-sm uppercase tracking-widest">
-                {isConnectingGoogleFit ? "Connecting..." : "Connect Google Fit"}
+                {isConnectingGoogleFit ? "Connecting..." : "Connect Google Health"}
               </span>
             </button>
           </div>

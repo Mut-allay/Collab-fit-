@@ -192,7 +192,7 @@ export default function Dashboard({
 
           {/* Right Column Stack */}
           <div className="flex flex-col gap-6">
-            {/* Google Fit */}
+            {/* Google Health */}
             <div className="bg-surface-container-low rounded-3xl p-6 shadow-lg border border-outline-variant/10 space-y-4">
               <div className="flex justify-between items-start">
                 <span className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">
@@ -200,11 +200,11 @@ export default function Dashboard({
                 </span>
                 <Link2 className="text-primary-container w-5 h-5" />
               </div>
-              <h3 className="font-headline text-xl font-bold">Google Fit</h3>
+              <h3 className="font-headline text-xl font-bold">Google Health</h3>
               <p className="text-on-surface-variant font-body text-sm leading-relaxed">
                 {googleFitConnected
-                  ? "Connected — sync pulls the last 7 days from Google and writes dailyActivityLogs."
-                  : "Connect to authorize Google Fit; your Render backend stores tokens and syncs buckets into Firestore."}
+                  ? "Connected — syncs the last 7 days of steps your phone or watch measured. Manual entries don't count."
+                  : "Connect Google Health so the steps your phone or watch measures count toward the leaderboard."}
               </p>
               <div className="flex flex-col gap-2">
                 {!googleFitConnected ? (
@@ -213,7 +213,7 @@ export default function Dashboard({
                     onClick={() => onConnectGoogleFit?.()}
                     className="w-full bg-kinetic-gradient text-on-primary-fixed font-label font-bold py-3 rounded-xl uppercase text-[10px] tracking-widest shadow-lg shadow-primary/20 hover:opacity-95 active:scale-[0.98] transition-all"
                   >
-                    Connect Google Fit
+                    Connect Google Health
                   </button>
                 ) : (
                   <button

@@ -94,7 +94,7 @@ api/               Express server (Render, alternative cron host)
 
 The leaderboard is **pre-computed, not query-time calculated**:
 
-1. Users log activity → `dailyActivityLogs` (via Google Fit sync or manual input)
+1. Activity is synced from Google Health → `dailyActivityLogs` (backend only; no manual input)
 2. **Scheduled Cloud Function** (`functions/src/leaderboardAggregation.ts`) runs **daily at 00:00 UTC** via Firebase pub/sub:
    - Queries all active teams
    - Sums each member's `dailyActivityLogs` for the current month
@@ -102,7 +102,7 @@ The leaderboard is **pre-computed, not query-time calculated**:
 3. Frontend `LeaderboardPage` reads the pre-built document directly — no aggregation at query time
 4. Manual trigger available via `updateLeaderboardManually` callable function (authenticated users only)
 
-**Google Fit sync** (`functions/src/syncGoogleFit.ts`) runs every 6 hours, refreshes tokens, and writes to `dailyActivityLogs`.
+**Activity sync** runs on the Render backend (see Google Health Sync below) and writes to `dailyActivityLogs`.
 
 Both write to the same Firestore collections; only one should be active per environment.
 
@@ -111,30 +111,33 @@ Both write to the same Firestore collections; only one should be active per envi
 
 - Users: read/write own document only
 - Teams: members can read; leader can update
-- `dailyActivityLogs`: authenticated users can read all; users can only write their own
+- `dailyActivityLogs`: authenticated users can read all; no client writes (backend only)
 - `monthlyLeaderboards`: read-only for authenticated users (backend writes only)
 - `workoutPrograms`: public programs readable by all authenticated users
 
 ---
 
-## Google Fit OAuth Flow
+## Google Health Sync (activity data)
+
+Activity comes **only** from a connected source via the **Google Health API** (`health.googleapis.com/v4`, replaces the retired Google Fit API). Users cannot type in steps/calories: `dailyActivityLogs` is backend-write-only in `firestore.rules`, and the sync subtracts any data points Google marks `recordingMethod: MANUAL` (fallback: the `google-wearables` source family, which excludes manual data). Logic lives in `api/googleHealth.js` (unit tests: `cd api && npm test`).
+
+Firestore user fields keep their historical names: `googleFitConnected`, `googleFitRefreshToken`, `googleFitLastSync`, plus `googleHealthApi: "google-health-v4"` marking a Health-API token. Users with old Google Fit tokens are auto-disconnected on next sync and must reconnect.
 
 No Firebase Functions are used (Spark plan). All background work runs on the Render Express backend.
 
 **Connect flow (user-initiated):**
 
-1. User clicks "Connect" in ProfilePage → `initiateGoogleFitConnect(uid)` in `apps/web/src/lib/googleFitService.ts`
+1. User clicks "Connect Google Health" → `initiateGoogleFitConnect(uid)` in `apps/web/src/lib/googleFitService.ts`
 2. Browser redirects to `GET /api/auth/google?userId={uid}` on Render backend
-3. Backend redirects to Google OAuth consent screen
+3. Backend redirects to Google consent (scope `googlehealth.activity_and_fitness.readonly`)
 4. Google redirects to `GET /api/auth/google/callback` with auth code
-5. Backend exchanges code for tokens, stores `googleFitRefreshToken` in `users/{uid}` via Admin SDK
-6. Backend redirects to `/profile?googleFit=connected`
-7. Frontend `ProfilePage` picks up the param via `useSearchParams`, shows toast, updates profile state
+5. Backend exchanges code for tokens, checks the scope was granted, stores the refresh token in `users/{uid}`, runs a first sync
+6. Backend redirects to `/profile?googleFit=connected` (or `?googleFit=error&reason=...`)
 
 **Sync flow (automated):**
 
-- `POST /api/sync-google-fit` — called by **cron-job.org** every 6 hours with `API_SECRET_KEY`; syncs all connected users (last 7 days of steps, calories, distance)
-- `POST /api/sync-google-fit/me` — called by frontend "Sync Now" button with Firebase ID token; syncs current user only
+- `POST /api/sync-google-fit` — called by **cron-job.org** every 6 hours with `API_SECRET_KEY`; syncs all connected users (last 7 days of steps, active calories, distance, by the user's local date)
+- `POST /api/sync-google-fit/me` — called by frontend "Sync Now" button with Firebase ID token; returns 409 `{ reconnectRequired: true }` if the user must reconnect
 
 **Leaderboard aggregation:**
 

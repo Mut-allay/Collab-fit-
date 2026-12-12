@@ -6,6 +6,13 @@ import { cert } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { google } from 'googleapis';
+import {
+  HEALTH_SCOPES,
+  HEALTH_API_VERSION,
+  fetchDailyActivity,
+  hasRequiredScopes,
+  addDays,
+} from './googleHealth.js';
 import express from 'express';
 import cors from 'cors';
 
@@ -27,7 +34,7 @@ function getDefaultFrontendUrl() {
 }
 
 /**
- * After Google Fit OAuth, redirect only to allowed origins (no open redirects).
+ * After Google Health OAuth, redirect only to allowed origins (no open redirects).
  * Allows localhost / 127.0.0.1 and any origin listed in FRONTEND_URL.
  */
 function isAllowedReturnOrigin(returnOrigin) {
@@ -156,7 +163,9 @@ app.get('/health', (_req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// Google Fit OAuth flow
+// Google Health OAuth flow
+// (Firestore fields keep their historical `googleFit*` names; `googleHealthApi`
+// marks tokens granted for the Google Health API rather than old Google Fit.)
 // ---------------------------------------------------------------------------
 
 /**
@@ -185,11 +194,7 @@ app.get('/api/auth/google', (req, res) => {
   const authUrl = createOAuth2Client().generateAuthUrl({
     access_type: 'offline',
     prompt: 'consent', // Forces Google to return a refresh_token every time
-    scope: [
-      'https://www.googleapis.com/auth/fitness.activity.read',
-      'https://www.googleapis.com/auth/fitness.body.read',
-      'https://www.googleapis.com/auth/fitness.location.read',
-    ],
+    scope: HEALTH_SCOPES,
     state,
   });
 
@@ -246,14 +251,31 @@ app.get('/api/auth/google/callback', async (req, res) => {
       );
     }
 
+    // Google's consent screen lets people untick individual permissions.
+    if (!hasRequiredScopes(tokens.scope)) {
+      console.error('Required Google Health scope not granted for user', userId);
+      return res.redirect(
+        `${frontendUrl}/profile?googleFit=error&reason=scope_denied`,
+      );
+    }
+
     await db.collection('users').doc(userId).update({
       googleFitConnected: true,
       googleFitRefreshToken: tokens.refresh_token,
+      googleHealthApi: HEALTH_API_VERSION,
       googleFitLastSync: null,
       updatedAt: FieldValue.serverTimestamp(),
     });
 
-    console.log(`Google Fit connected for user ${userId}`);
+    console.log(`Google Health connected for user ${userId}`);
+
+    // Pull the last week straight away so the dashboard isn't empty.
+    try {
+      await syncUserActivity({ uid: userId, googleFitRefreshToken: tokens.refresh_token, googleHealthApi: HEALTH_API_VERSION });
+    } catch (err) {
+      console.error(`Initial sync failed for ${userId}:`, err.message);
+    }
+
     return res.redirect(`${frontendUrl}/profile?googleFit=connected`);
   } catch (err) {
     console.error('Error exchanging OAuth code:', err);
@@ -267,9 +289,16 @@ app.get('/api/auth/google/callback', async (req, res) => {
  */
 app.delete('/api/auth/google/disconnect', verifyFirebaseToken, async (req, res) => {
   try {
+    const snap = await db.collection('users').doc(req.uid).get();
+    const refreshToken = snap.data()?.googleFitRefreshToken;
+    if (refreshToken) {
+      // Best effort: also revoke the grant on Google's side.
+      await createOAuth2Client().revokeToken(refreshToken).catch(() => {});
+    }
     await db.collection('users').doc(req.uid).update({
       googleFitConnected: false,
       googleFitRefreshToken: FieldValue.delete(),
+      googleHealthApi: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
     });
     res.json({ success: true });
@@ -294,12 +323,15 @@ app.post('/api/sync-google-fit/me', verifyFirebaseToken, async (req, res) => {
 
     const user = { uid: req.uid, ...snap.data() };
     if (!user.googleFitConnected || !user.googleFitRefreshToken) {
-      return res.status(400).json({ error: 'Google Fit not connected' });
+      return res.status(400).json({ error: 'Google Health not connected' });
     }
 
-    await syncUserGoogleFitData(user);
-    res.json({ success: true, message: 'Sync complete' });
+    const result = await syncUserActivity(user);
+    res.json({ success: true, message: 'Sync complete', daysSynced: result.daysSynced });
   } catch (err) {
+    if (err.code === 'RECONNECT_REQUIRED') {
+      return res.status(409).json({ error: err.message, reconnectRequired: true });
+    }
     console.error('User sync error:', err);
     res.status(500).json({ error: 'Sync failed' });
   }
@@ -323,7 +355,7 @@ app.post('/api/sync-google-fit', verifyApiKey, async (req, res) => {
     for (const docSnap of snapshot.docs) {
       const user = { uid: docSnap.id, ...docSnap.data() };
       try {
-        await syncUserGoogleFitData(user);
+        await syncUserActivity(user);
         results.push({ userId: user.uid, status: 'success' });
       } catch (err) {
         console.error(`Sync failed for ${user.uid}:`, err.message);
@@ -363,90 +395,92 @@ app.post('/api/update-leaderboards', verifyApiKey, async (req, res) => {
 // Core logic
 // ---------------------------------------------------------------------------
 
-async function syncUserGoogleFitData(user) {
-  const auth = createOAuth2Client(user.googleFitRefreshToken);
-  const fitness = google.fitness({ version: 'v1', auth });
+class ReconnectRequiredError extends Error {
+  constructor(message) {
+    super(message);
+    this.code = 'RECONNECT_REQUIRED';
+  }
+}
 
-  const endTime = new Date();
-  const startTime = new Date();
-  startTime.setDate(startTime.getDate() - 7); // Pull last 7 days on each sync
-
-  await syncActivityData(
-    fitness,
-    user.uid,
-    startTime.getTime().toString(),
-    endTime.getTime().toString(),
-  );
-
-  await db.collection('users').doc(user.uid).update({
-    googleFitLastSync: FieldValue.serverTimestamp(),
+/** Mark the user disconnected so the UI shows "Connect" again. */
+async function markDisconnected(uid, reason) {
+  await db.collection('users').doc(uid).update({
+    googleFitConnected: false,
+    googleFitRefreshToken: FieldValue.delete(),
+    googleHealthApi: FieldValue.delete(),
+    googleFitDisconnectReason: reason,
     updatedAt: FieldValue.serverTimestamp(),
   });
 }
 
-async function syncActivityData(fitness, userId, startTimeMillis, endTimeMillis) {
-  const response = await fitness.users.dataset.aggregate({
-    userId: 'me',
-    requestBody: {
-      aggregateBy: [
-        {
-          dataTypeName: 'com.google.step_count.delta',
-          dataSourceId: 'derived:com.google.step_count.delta:com.google.android.gms:estimated_steps',
-        },
-        {
-          dataTypeName: 'com.google.calories.expended',
-          dataSourceId: 'derived:com.google.calories.expended:com.google.android.gms:from_activities',
-        },
-        {
-          dataTypeName: 'com.google.distance.delta',
-          dataSourceId: 'derived:com.google.distance.delta:com.google.android.gms:merge_distance_delta',
-        },
-      ],
-      bucketByTime: { durationMillis: '86400000' }, // 1 day per bucket
-      startTimeMillis,
-      endTimeMillis,
-    },
-  });
-
-  for (const bucket of response.data.bucket || []) {
-    const date = new Date(parseInt(bucket.startTimeMillis));
-    const dateString = date.toISOString().split('T')[0];
-
-    let steps = 0;
-    let calories = 0;
-    let distanceMeters = 0;
-
-    for (const dataset of bucket.dataset || []) {
-      const sourceId = dataset.dataSourceId || '';
-      for (const point of dataset.point || []) {
-        if (sourceId.includes('step_count')) {
-          steps += point.value?.[0]?.intVal || 0;
-        } else if (sourceId.includes('calories')) {
-          calories += point.value?.[0]?.fpVal || 0;
-        } else if (sourceId.includes('distance')) {
-          distanceMeters += point.value?.[0]?.fpVal || 0;
-        }
-      }
-    }
-
-    if (steps > 0 || calories > 0) {
-      const logId = `${userId}_${dateString}`;
-      await db.collection('dailyActivityLogs').doc(logId).set(
-        {
-          id: logId,
-          userId,
-          date: dateString,
-          steps,
-          calories: Math.round(calories),
-          distanceMeters: Math.round(distanceMeters),
-          source: 'google_fit',
-          syncedAt: FieldValue.serverTimestamp(),
-          lastUpdated: FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
-    }
+/**
+ * Pull the last 7 days of device-measured activity from the Google Health API
+ * and upsert one dailyActivityLogs doc per day. Manual entries are excluded
+ * (see googleHealth.js).
+ */
+async function syncUserActivity(user) {
+  // Tokens from the old Google Fit flow don't carry Health API scopes.
+  if (user.googleHealthApi !== HEALTH_API_VERSION) {
+    await markDisconnected(user.uid, 'google_fit_retired');
+    throw new ReconnectRequiredError(
+      'Google Fit has been replaced by Google Health. Please reconnect.',
+    );
   }
+
+  const auth = createOAuth2Client(user.googleFitRefreshToken);
+  const request = (opts) => auth.request(opts);
+
+  // Civil dates in the user's own time zone. Start 6 days before today (UTC)
+  // and end two days after, so users ahead of UTC still get "today".
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const startDate = addDays(todayUtc, -6);
+  const endDate = addDays(todayUtc, 2);
+
+  let days;
+  try {
+    days = await fetchDailyActivity(request, startDate, endDate);
+  } catch (err) {
+    const status = err.response?.status;
+    const oauthError = err.response?.data?.error;
+    if (oauthError === 'invalid_client' || oauthError === 'unauthorized_client') {
+      // Our GOOGLE_CLIENT_ID / SECRET are wrong — not the user's fault.
+      throw new Error(`Google OAuth client misconfigured (${oauthError})`);
+    }
+    if (oauthError === 'invalid_grant' || status === 401 || status === 403) {
+      // Revoked access, expired grant, or missing scope — user must reconnect.
+      await markDisconnected(user.uid, 'access_revoked');
+      throw new ReconnectRequiredError('Google Health access was revoked. Please reconnect.');
+    }
+    throw err;
+  }
+
+  const batch = db.batch();
+  for (const day of days) {
+    const logId = `${user.uid}_${day.date}`;
+    batch.set(
+      db.collection('dailyActivityLogs').doc(logId),
+      {
+        id: logId,
+        userId: user.uid,
+        date: day.date,
+        steps: day.steps,
+        calories: day.calories,
+        distanceMeters: day.distanceMeters,
+        source: 'google_health',
+        syncedAt: FieldValue.serverTimestamp(),
+        lastUpdated: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+  }
+  batch.update(db.collection('users').doc(user.uid), {
+    googleFitLastSync: FieldValue.serverTimestamp(),
+    googleFitDisconnectReason: FieldValue.delete(),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  await batch.commit();
+
+  return { daysSynced: days.length };
 }
 
 async function performLeaderboardUpdate(month, year) {

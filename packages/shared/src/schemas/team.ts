@@ -32,10 +32,10 @@ export const DailyActivityLogSchema = z.object({
   date: z.string(), // YYYY-MM-DD format
   steps: z.number().min(0).default(0),
   calories: z.number().min(0).default(0),
-  /** Populated by Google Fit sync (meters per day). */
+  /** Populated by Google Health sync (meters per day). */
   distanceMeters: z.number().min(0).optional(),
-  /** Device/platform the data was read from. Manual entry is not allowed. */
-  source: z.enum(['google_fit']).default('google_fit'),
+  /** Where the data was read from (google_fit = legacy logs). Manual entry is not allowed. */
+  source: z.enum(['google_health', 'google_fit']).default('google_health'),
   syncedAt: z.date(),
   lastUpdated: z.date(),
 });

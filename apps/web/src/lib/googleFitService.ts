@@ -1,5 +1,7 @@
 /**
- * Google Fit integration — all actual syncing is done by the Render backend.
+ * Google Health integration (Google Health API — replaces the retired Google
+ * Fit API). All actual syncing is done by the Render backend, which only
+ * counts device-measured activity; manually entered data is excluded.
  * The frontend only handles:
  *   1. Redirecting the user through the OAuth consent screen (connect)
  *   2. Asking the backend to delete the stored tokens (disconnect)
@@ -26,7 +28,7 @@ export function initiateGoogleFitConnect(userId: string): void {
 }
 
 /**
- * Removes the stored Google Fit tokens and marks the user as disconnected.
+ * Removes the stored Google Health tokens and marks the user as disconnected.
  * Requires a valid Firebase ID token — only the owner can disconnect.
  */
 export async function disconnectGoogleFit(idToken: string): Promise<void> {
@@ -36,12 +38,23 @@ export async function disconnectGoogleFit(idToken: string): Promise<void> {
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error((body as { error?: string }).error || 'Failed to disconnect Google Fit');
+    throw new Error((body as { error?: string }).error || 'Failed to disconnect Google Health');
+  }
+}
+
+/** Thrown by syncGoogleFitNow; `reconnectRequired` means the user must connect again. */
+export class SyncError extends Error {
+  constructor(
+    message: string,
+    public readonly reconnectRequired: boolean = false
+  ) {
+    super(message);
+    this.name = 'SyncError';
   }
 }
 
 /**
- * Triggers an immediate sync of the current user's Google Fit data (last 7 days).
+ * Triggers an immediate sync of the current user's activity (last 7 days).
  * Requires a valid Firebase ID token.
  */
 export async function syncGoogleFitNow(idToken: string): Promise<void> {
@@ -50,7 +63,18 @@ export async function syncGoogleFitNow(idToken: string): Promise<void> {
     headers: { Authorization: `Bearer ${idToken}` },
   });
   if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error((body as { error?: string }).error || 'Sync failed');
+    const body = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      reconnectRequired?: boolean;
+    };
+    throw new SyncError(body.error || 'Sync failed', Boolean(body.reconnectRequired));
   }
+}
+
+/** User-facing message for the `?googleFit=error&reason=...` OAuth redirect. */
+export function connectErrorMessage(reason: string | null): string {
+  if (reason === 'scope_denied') {
+    return 'Please allow access to your activity and fitness data so FitSpark can read your steps.';
+  }
+  return 'Could not connect Google Health. Please try again.';
 }

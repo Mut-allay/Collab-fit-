@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { connectErrorMessage } from "@/lib/googleFitService";
 
 /** For overhaul App (no Router): handle `?googleFit=` after OAuth redirect, then strip it from URL. */
 export function GoogleFitOAuthStandalone() {
@@ -14,15 +15,20 @@ export function GoogleFitOAuthStandalone() {
 
     if (googleFit === "connected") {
       toast.success(
-        "Google Fit connected! Your activity will sync automatically."
+        "Google Health connected! Your activity will sync automatically."
       );
       void updateUserProfile({ googleFitConnected: true });
     } else if (googleFit === "error") {
-      toast.error("Could not connect Google Fit. Please try again.");
+      toast.error(
+        connectErrorMessage(
+          new URLSearchParams(window.location.search).get("reason")
+        )
+      );
     }
 
     const p = new URLSearchParams(window.location.search);
     p.delete("googleFit");
+    p.delete("reason");
     const qs = p.toString();
     window.history.replaceState(
       {},

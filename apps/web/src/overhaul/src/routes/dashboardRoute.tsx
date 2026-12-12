@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { DashboardShell } from "@/overhaul/src/components/DashboardShell";
 import { useAuth } from "@/contexts/AuthContext";
 import { createOverhaulNavigate } from "@/lib/overhaulNavigate";
+import { connectErrorMessage } from "@/lib/googleFitService";
 
 export default function DashboardRoute() {
   const navigate = useNavigate();
@@ -16,11 +17,11 @@ export default function DashboardRoute() {
     if (!googleFit) return;
     if (googleFit === "connected") {
       toast.success(
-        "Google Fit connected! Your activity will sync automatically."
+        "Google Health connected! Your activity will sync automatically."
       );
       void updateUserProfile({ googleFitConnected: true });
     } else if (googleFit === "error") {
-      toast.error("Could not connect Google Fit. Please try again.");
+      toast.error(connectErrorMessage(searchParams.get("reason")));
     }
     setSearchParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
