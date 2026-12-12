@@ -59,15 +59,12 @@ service cloud.firestore {
         request.auth.uid == resource.data.invitedUserId;
     }
     
-    // Daily activity logs
-    // Note: the backend (Render/Admin SDK) bypasses these rules for writes.
+    // Daily activity logs - read-only for authenticated users.
+    // Steps/calories must come from a connected fitness source, never typed in by
+    // a user, so all writes come from the Render backend via the Admin SDK.
     match /dailyActivityLogs/{logId} {
       allow read: if request.auth != null;
-      // On create, resource is null — must check request.resource
-      allow create: if request.auth != null &&
-        request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null &&
-        request.auth.uid == resource.data.userId;
+      allow write: if false;
     }
 
     // Monthly leaderboards - read-only for all authenticated users.

@@ -34,7 +34,8 @@ export const DailyActivityLogSchema = z.object({
   calories: z.number().min(0).default(0),
   /** Populated by Google Fit sync (meters per day). */
   distanceMeters: z.number().min(0).optional(),
-  source: z.enum(['google_fit', 'manual']).default('google_fit'),
+  /** Device/platform the data was read from. Manual entry is not allowed. */
+  source: z.enum(['google_fit']).default('google_fit'),
   syncedAt: z.date(),
   lastUpdated: z.date(),
 });
@@ -74,12 +75,6 @@ export const CreateTeamInvitationSchema = z.object({
   invitedUserId: z.string(),
 });
 
-export const UpdateDailyActivitySchema = z.object({
-  date: z.string(),
-  steps: z.number().min(0),
-  calories: z.number().min(0),
-});
-
 // Export types
 export type Team = z.infer<typeof TeamSchema>;
 export type TeamInvitation = z.infer<typeof TeamInvitationSchema>;
@@ -89,4 +84,3 @@ export type TeamLeaderboardEntry = z.infer<typeof TeamLeaderboardEntrySchema>;
 export type MonthlyLeaderboard = z.infer<typeof MonthlyLeaderboardSchema>;
 export type CreateTeam = z.infer<typeof CreateTeamSchema>;
 export type CreateTeamInvitation = z.infer<typeof CreateTeamInvitationSchema>;
-export type UpdateDailyActivity = z.infer<typeof UpdateDailyActivitySchema>;

@@ -25,7 +25,6 @@ import type {
   DailyActivityLog,
   MonthlyLeaderboard,
   CreateTeam,
-  UpdateDailyActivity,
 } from "@fitspark/shared";
 
 // --- Generic Document ---
@@ -322,33 +321,8 @@ export function onTeamInvitationsUpdate(
 }
 
 // --- Daily Activity Logs ---
-export async function updateDailyActivity(
-  userId: string,
-  activityData: UpdateDailyActivity
-): Promise<string> {
-  const logId = `${userId}_${activityData.date}`;
-  const logRef = doc(db, "dailyActivityLogs", logId);
-  
-  const logData = {
-    userId,
-    ...activityData,
-    source: "google_fit" as const,
-    syncedAt: serverTimestamp(),
-    lastUpdated: serverTimestamp(),
-  };
-  
-  // Use setDoc with merge to create or update
-  await updateDoc(logRef, logData).catch(async () => {
-    // If document doesn't exist, create it
-    await addDoc(collection(db, "dailyActivityLogs"), {
-      id: logId,
-      ...logData,
-    });
-  });
-  
-  return logId;
-}
-
+// Read-only on the client: logs are written by the backend from a connected
+// fitness source (Firestore rules reject client writes).
 export async function getUserDailyActivity(
   userId: string,
   startDate: string,

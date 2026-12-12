@@ -45,7 +45,7 @@ export const CreateMetricSnapshotSchema = z.object({
 });
 
 export const WearableDataSchema = z.object({
-  source: z.enum(['apple_health', 'google_fit', 'whoop', 'fitbit', 'garmin', 'manual']),
+  source: z.enum(['apple_health', 'google_fit', 'whoop', 'fitbit', 'garmin']),
   deviceId: z.string().optional(),
   syncedAt: z.date(),
   data: z.record(z.string(), z.unknown()),

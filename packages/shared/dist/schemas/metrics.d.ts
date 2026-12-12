@@ -117,17 +117,17 @@ export declare const CreateMetricSnapshotSchema: z.ZodObject<{
     mood?: number | undefined;
 }>;
 export declare const WearableDataSchema: z.ZodObject<{
-    source: z.ZodEnum<["apple_health", "google_fit", "whoop", "fitbit", "garmin", "manual"]>;
+    source: z.ZodEnum<["apple_health", "google_fit", "whoop", "fitbit", "garmin"]>;
     deviceId: z.ZodOptional<z.ZodString>;
     syncedAt: z.ZodDate;
     data: z.ZodRecord<z.ZodString, z.ZodUnknown>;
 }, "strip", z.ZodTypeAny, {
-    source: "apple_health" | "google_fit" | "whoop" | "fitbit" | "garmin" | "manual";
+    source: "apple_health" | "google_fit" | "whoop" | "fitbit" | "garmin";
     syncedAt: Date;
     data: Record<string, unknown>;
     deviceId?: string | undefined;
 }, {
-    source: "apple_health" | "google_fit" | "whoop" | "fitbit" | "garmin" | "manual";
+    source: "apple_health" | "google_fit" | "whoop" | "fitbit" | "garmin";
     syncedAt: Date;
     data: Record<string, unknown>;
     deviceId?: string | undefined;
