@@ -1,6 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
     // Users can only access their own user document
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
@@ -33,11 +38,12 @@ service cloud.firestore {
         resource.data.userId == request.auth.uid;
     }
     
-    // Exercise library - read-only for authenticated users
+    // Exercise library - readable by any signed-in user; only admins write.
+    // Admin = Firebase Auth custom claim `admin: true`, granted with
+    // `node api/scripts/set-admin.js <email>` (Admin SDK).
     match /exercises/{exerciseId} {
       allow read: if request.auth != null;
-      // Only admins can write exercises (seeding complete)
-      allow write: if false; // TODO: Add admin role check later
+      allow write: if isAdmin();
     }
     
     // Teams - members can read, leader can write

@@ -1,8 +1,9 @@
 import path from 'node:path';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { initializeApp } from 'firebase-admin/app';
-import { cert } from 'firebase-admin/app';
+import { getAdminCredential } from './adminCredential.js';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { google } from 'googleapis';
@@ -73,27 +74,6 @@ function getCorsOriginOption() {
   return list;
 }
 
-function getAdminCredential() {
-  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
-  if (rawJson?.startsWith('{')) {
-    const sa = JSON.parse(rawJson);
-    return cert({
-      projectId: sa.project_id,
-      clientEmail: sa.client_email,
-      privateKey: sa.private_key.replace(/\\n/g, '\n'),
-    });
-  }
-  const projectId = process.env.FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
-  if (!projectId || !clientEmail || !privateKey) {
-    throw new Error(
-      'Set FIREBASE_SERVICE_ACCOUNT (JSON) or FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY',
-    );
-  }
-  return cert({ projectId, clientEmail, privateKey });
-}
-
 // ---------------------------------------------------------------------------
 // Firebase Admin SDK — bypasses Firestore security rules entirely
 // ---------------------------------------------------------------------------
@@ -133,11 +113,21 @@ function createOAuth2Client(refreshToken = null) {
 // ---------------------------------------------------------------------------
 
 // For cron-job.org endpoints — shared API key in Authorization header
+// Compared in constant time so response timing can't leak the key.
 function verifyApiKey(req, res, next) {
-  if (req.headers.authorization !== `Bearer ${process.env.API_SECRET_KEY}`) {
+  const secret = process.env.API_SECRET_KEY;
+  const header = req.headers.authorization || '';
+  if (!secret || !safeEqual(header, `Bearer ${secret}`)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
   next();
+}
+
+function safeEqual(a, b) {
+  // Hash first so both buffers have equal length (timingSafeEqual requires it).
+  const ha = createHash('sha256').update(a).digest();
+  const hb = createHash('sha256').update(b).digest();
+  return timingSafeEqual(ha, hb);
 }
 
 // For user-facing endpoints — Firebase ID token
