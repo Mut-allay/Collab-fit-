@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**FitSpark** is a fitness tracking and social competition platform. Users log daily fitness activity (steps, calories), join teams, and earn points on monthly leaderboards. Scheduled cron jobs aggregate activity data into pre-computed leaderboard documents that the frontend reads directly.
+**FitSpark** is a fitness tracking and social competition platform. Activity (steps, calories, distance) is synced from users' phones/wearables via the Google Health API — never typed in — and users join teams and earn points on monthly leaderboards. Scheduled cron jobs aggregate activity data into pre-computed leaderboard documents that the frontend reads directly.
 
 ---
 
@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Monorepo**: Turborepo + pnpm workspaces
 - **Frontend**: React 19, TypeScript, Vite, TailwindCSS, Radix UI, Framer Motion, Recharts, React Hook Form + Zod, TanStack Query, React Router v6
 - **Backend**: Firebase (Auth, Firestore, Hosting), Express server on Render (`api/`)
-- **Shared types**: `packages/shared` — Zod schemas + TypeScript types exported to both frontend and functions
+- **Shared types**: `packages/shared` — Zod schemas + TypeScript types exported to the frontend
 - **Database seeding**: `packages/seeding/scripts/seed-client.js`
 
 ---
@@ -32,19 +32,20 @@ pnpm build:staging          # Staging build (uses .env.staging)
 pnpm lint                   # ESLint across all packages
 pnpm typecheck              # TypeScript check across all packages
 
-# Testing (from root or apps/web)
-pnpm test                   # Vitest watch mode
-pnpm test:run               # Single run
-pnpm test:coverage          # Coverage report
+# Testing
+pnpm --filter @fitspark/web test:run   # Web unit tests (Vitest, single run)
+pnpm --filter fitspark-api test        # API unit tests (node:test)
 
-# Firebase local emulators (all: auth, functions, firestore, hosting, storage)
+# Backend (api/, deployed to Render)
+pnpm dev:api                           # node --watch api/server.js (needs api/.env)
+node api/scripts/set-admin.js <email>  # grant admin custom claim (--revoke to remove)
+
+# Firebase local emulators (auth, firestore, hosting, storage)
 firebase emulators:start
 
 # Deployment
 pnpm deploy:hosting:staging         # Build staging + deploy frontend
 pnpm deploy:hosting:production      # Build production + deploy frontend
-pnpm deploy:functions:staging       # Build + deploy Cloud Functions (staging)
-pnpm deploy:functions:production    # Build + deploy Cloud Functions (production)
 firebase deploy --only firestore:indexes
 firebase deploy --only firestore:rules
 
@@ -66,25 +67,29 @@ pnpm seed
 apps/web/          React frontend (Vite)
 packages/shared/   Shared Zod schemas + TypeScript types
 packages/seeding/  Firestore seeding scripts
-api/               Express server (Render, alternative cron host)
+api/               Express server on Render: Google Health OAuth + sync, leaderboard aggregation
 ```
 
 ### Frontend (`apps/web/src/`)
 
 - **Entry**: `main.tsx` → `App.tsx` (router) → `AuthProvider` wraps everything
-- **Routing**: React Router v6. Two layouts:
-  - `PublicLayout` — `/login`, `/signup`, `/verify`
-  - `AppLayout` — all authenticated pages (`/dashboard`, `/leaderboard`, `/teams`, `/progress`, etc.)
-  - Standalone (no layout) — `/workout/:planId/:phaseId`, `/workout-summary/:planId/:phaseId`
-- **Auth**: `contexts/AuthContext.tsx` manages `currentUser` + `userProfile`. All Firebase auth calls go through `lib/authService.ts`. Protected routes check `currentUser` inside `AppLayout`.
+- **UI lives in `src/overhaul/src/`** (the redesigned app): `routes/` are page components, `components/` the screens and layouts. `src/components/ui` holds shared shadcn primitives.
+- **Routing**: React Router v6 in `App.tsx`; every page is `React.lazy`-loaded via the `page()` helper. Layouts (in `overhaul/src/components/layout/`):
+  - `AuthLayout` — `/`, `/login`, `/signup`, `/verify`
+  - `ProtectedRoute` → `AppLayout` (top header + `BottomNav`) — `/dashboard`, `/leaderboard`, `/profile`, `/plans`, `/teams`, `/progress`, etc. `ProtectedRoute` also redirects users who haven't finished `/onboarding`.
+  - Standalone (no shell) — `/workout/:planId/:phaseId`, `/workout-summary/:planId/:phaseId`
+- **Demo screens**: Social, Map, Workouts catalogue, Corporate, Challenges and Active Workout still use hard-coded data. They are only routed/linked when `VITE_SHOW_DEMO_SCREENS=true` (`lib/features.ts`). Wire them to Firestore before turning the flag on in production.
+- **Auth**: `contexts/AuthContext.tsx` manages `currentUser` + `userProfile`. All Firebase auth calls go through `lib/authService.ts`.
 - **State**: TanStack Query for server state. React Context for auth.
 - **Path alias**: `@/` maps to `apps/web/src/`.
+- **Build**: `vite.config.ts` splits Firebase, React and Framer Motion into separate vendor chunks. Vitest supplies placeholder `VITE_FIREBASE_*` values, so tests need no `.env`.
+- **Env files**: `.env*` files are gitignored (except `*.example`); real values live locally and in CI/hosting secrets.
 
 ### Firestore Collections
 
 | Collection                         | Purpose                                                                  |
 | ---------------------------------- | ------------------------------------------------------------------------ |
-| `users/{userId}`                   | User profile, fitness goals, Google Fit token state                      |
+| `users/{userId}`                   | User profile, fitness goals, Google Health connection state             |
 | `teams/{teamId}`                   | Team membership (memberIds, leaderId), `currentMonthTotal` cache         |
 | `dailyActivityLogs/{logId}`        | Per-user daily steps + calories (`userId`, `date: YYYY-MM-DD`, `source`) |
 | `monthlyLeaderboards/{YYYY-Month}` | Pre-aggregated team rankings; written by cron, read-only from frontend   |
@@ -95,21 +100,19 @@ api/               Express server (Render, alternative cron host)
 The leaderboard is **pre-computed, not query-time calculated**:
 
 1. Activity is synced from Google Health → `dailyActivityLogs` (backend only; no manual input)
-2. **Scheduled Cloud Function** (`functions/src/leaderboardAggregation.ts`) runs **daily at 00:00 UTC** via Firebase pub/sub:
+2. **cron-job.org** calls `POST /api/update-leaderboards` on the Render backend daily at 00:05 UTC:
    - Queries all active teams
    - Sums each member's `dailyActivityLogs` for the current month
    - Writes sorted results to `monthlyLeaderboards/{year}-{month}` (merge, not overwrite)
-3. Frontend `LeaderboardPage` reads the pre-built document directly — no aggregation at query time
-4. Manual trigger available via `updateLeaderboardManually` callable function (authenticated users only)
+3. The leaderboard page reads the pre-built document directly — no aggregation at query time
 
-**Activity sync** runs on the Render backend (see Google Health Sync below) and writes to `dailyActivityLogs`.
-
-Both write to the same Firestore collections; only one should be active per environment.
+**cron-job.org + Render is the only scheduler.** There are no Cloud Functions or GitHub Actions jobs (both were removed); don't add a second one.
 
 
 ### Firestore Security Rules Summary
 
 - Users: read/write own document only
+- `exercises`: read for signed-in users; write only with the `admin` custom claim (`isAdmin()`)
 - Teams: members can read; leader can update
 - `dailyActivityLogs`: authenticated users can read all; no client writes (backend only)
 - `monthlyLeaderboards`: read-only for authenticated users (backend writes only)
@@ -172,5 +175,6 @@ Ensuring fitness data (steps, calories, distance) is stored daily in `dailyActiv
 
 - Backend: [api/server.js](api/server.js) — all OAuth, sync, and leaderboard endpoints
 - Frontend service: [apps/web/src/lib/googleFitService.ts](apps/web/src/lib/googleFitService.ts)
-- UI: [apps/web/src/overhaul/src/routes/profileRoute.tsx](apps/web/src/overhaul/src/routes/profileRoute.tsx) (wraps `ProfileView`) — Connected Services card
-- Leaderboard display: [apps/web/src/pages/LeaderboardPage.tsx](apps/web/src/pages/LeaderboardPage.tsx)
+- Sync logic: [api/googleHealth.js](api/googleHealth.js)
+- UI: [apps/web/src/components/overhaul/ProfileView.tsx](apps/web/src/components/overhaul/ProfileView.tsx) — Connected Services card
+- Leaderboard display: [apps/web/src/overhaul/src/routes/leaderboardRoute.tsx](apps/web/src/overhaul/src/routes/leaderboardRoute.tsx)
