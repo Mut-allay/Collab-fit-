@@ -42,7 +42,7 @@ describe("signInWithGoogle", () => {
     fb.getDoc.mockResolvedValue({ exists: () => false });
     await expect(signInWithGoogle()).resolves.toBe(user);
     expect(fb.setDoc).toHaveBeenCalledTimes(1);
-    const [path, data] = fb.setDoc.mock.calls[0];
+    const [path, data] = fb.setDoc.mock.calls[0] as [string, Record<string, unknown>];
     expect(path).toBe("users/u1");
     expect(data).toMatchObject({ uid: "u1", email: "a@example.com", displayName: "Ann", role: "user", onboardingCompleted: false });
     expect(data).not.toHaveProperty("photoURL"); // no undefined/null fields

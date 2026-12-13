@@ -18,6 +18,22 @@ export declare const UserSchema: z.ZodObject<{
     workoutDuration: z.ZodOptional<z.ZodNumber>;
     equipment: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
     injuries: z.ZodOptional<z.ZodArray<z.ZodString, "many">>;
+    dateOfBirth: z.ZodOptional<z.ZodString>;
+    weeklyDistanceGoalKm: z.ZodOptional<z.ZodNumber>;
+    notificationPrefs: z.ZodOptional<z.ZodObject<{
+        dailyMotivation: z.ZodBoolean;
+        weeklySummary: z.ZodBoolean;
+        runReminders: z.ZodBoolean;
+    }, "strip", z.ZodTypeAny, {
+        dailyMotivation: boolean;
+        weeklySummary: boolean;
+        runReminders: boolean;
+    }, {
+        dailyMotivation: boolean;
+        weeklySummary: boolean;
+        runReminders: boolean;
+    }>>;
+    joinCode: z.ZodOptional<z.ZodString>;
     selectedPlanId: z.ZodOptional<z.ZodString>;
     planSelectedAt: z.ZodOptional<z.ZodDate>;
     teamId: z.ZodOptional<z.ZodString>;
@@ -48,6 +64,14 @@ export declare const UserSchema: z.ZodObject<{
     workoutDuration?: number | undefined;
     equipment?: string[] | undefined;
     injuries?: string[] | undefined;
+    dateOfBirth?: string | undefined;
+    weeklyDistanceGoalKm?: number | undefined;
+    notificationPrefs?: {
+        dailyMotivation: boolean;
+        weeklySummary: boolean;
+        runReminders: boolean;
+    } | undefined;
+    joinCode?: string | undefined;
     selectedPlanId?: string | undefined;
     planSelectedAt?: Date | undefined;
     teamId?: string | undefined;
@@ -72,6 +96,14 @@ export declare const UserSchema: z.ZodObject<{
     workoutDuration?: number | undefined;
     equipment?: string[] | undefined;
     injuries?: string[] | undefined;
+    dateOfBirth?: string | undefined;
+    weeklyDistanceGoalKm?: number | undefined;
+    notificationPrefs?: {
+        dailyMotivation: boolean;
+        weeklySummary: boolean;
+        runReminders: boolean;
+    } | undefined;
+    joinCode?: string | undefined;
     selectedPlanId?: string | undefined;
     planSelectedAt?: Date | undefined;
     teamId?: string | undefined;

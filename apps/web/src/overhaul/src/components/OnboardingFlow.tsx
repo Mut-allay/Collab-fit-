@@ -9,7 +9,8 @@ import OnboardingStep3 from "./OnboardingStep3";
 import OnboardingStep4 from "./OnboardingStep4";
 import OnboardingSuccess from "./OnboardingSuccess";
 import type { OnboardingMetrics } from "@/overhaul/src/types";
-import { markOnboardingCompleteLocally } from "@/lib/onboarding";
+import { toast } from "sonner";
+import { markOnboardingCompleteLocally, onboardingToProfile } from "@/lib/onboarding";
 
 export default function OnboardingFlow() {
   const { step, metrics, updateMetrics, setStep, reset } = useOnboardingStore();
@@ -31,15 +32,18 @@ export default function OnboardingFlow() {
   const handleComplete = async (e: React.FormEvent) => {
     e?.preventDefault();
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
-    setIsLoading(false);
-    markOnboardingCompleteLocally();
-    // Saved on the profile too, so signing in on another device skips onboarding.
     try {
-      await updateUserProfile({ onboardingCompleted: true });
+      // Saves the answers and marks onboarding done on the profile, so
+      // signing in on another device skips onboarding.
+      await updateUserProfile(onboardingToProfile(metrics));
     } catch (err) {
-      console.error("Could not save onboarding status:", err);
+      console.error("Could not save onboarding answers:", err);
+      toast.error("Couldn't save your answers. Check your connection and try again.");
+      return;
+    } finally {
+      setIsLoading(false);
     }
+    markOnboardingCompleteLocally();
     setStep(5);
   };
 
