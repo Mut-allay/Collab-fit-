@@ -11,16 +11,8 @@ const {
 const { exercises } = require("./seed-exercises-production");
 const { workoutPlans } = require("./seed-plans-production");
 
-// Firebase config for PRODUCTION
-const firebaseConfig = {
-  apiKey: "AIzaSyBAZn6y3A-T73ZB2JRGhnny7j0hFe96ag8",
-  authDomain: "fitspark-production.firebaseapp.com",
-  projectId: "fitspark-production",
-  storageBucket: "fitspark-production.firebasestorage.app",
-  messagingSenderId: "781274816005",
-  appId: "1:781274816005:web:081464c33a1afa416e466c",
-  measurementId: "G-P9Y0SCVENL",
-};
+// Firebase web config from apps/web/.env.production (see firebaseConfig.js)
+const firebaseConfig = require("./firebaseConfig").loadFirebaseConfig("production");
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);

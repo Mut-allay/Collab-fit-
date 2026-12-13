@@ -11,16 +11,8 @@ const {
 const { exercises } = require("./seed-exercises");
 const { workoutPlans } = require("./seed-plans");
 
-// Firebase config (use staging project)
-const firebaseConfig = {
-  apiKey: "AIzaSyCEwPpL6Om4k5uvtgt2jWi--IcIEXq-ZPQ",
-  authDomain: "fitspark-staging.firebaseapp.com",
-  projectId: "fitspark-staging",
-  storageBucket: "fitspark-staging.firebasestorage.app",
-  messagingSenderId: "781274816005",
-  appId: "1:781274816005:web:081464c33a1afa416e466c",
-  measurementId: "G-P9Y0SCVENL",
-};
+// Firebase web config from apps/web/.env.staging (see firebaseConfig.js)
+const firebaseConfig = require("./firebaseConfig").loadFirebaseConfig("staging");
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);

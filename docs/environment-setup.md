@@ -11,25 +11,25 @@ The login issue was caused by using the wrong Firebase configuration. The app wa
 #### **Staging Environment** (`apps/web/.env.staging`)
 
 ```bash
-VITE_FIREBASE_API_KEY=AIzaSyCEwPpL6Om4k5uvtgt2jWi--IcIEXq-ZPQ
-VITE_FIREBASE_AUTH_DOMAIN=fitspark-staging.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=fitspark-staging
-VITE_FIREBASE_STORAGE_BUCKET=fitspark-staging.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=781274816005
-VITE_FIREBASE_APP_ID=1:781274816005:web:081464c33a1afa416e466c
-VITE_FIREBASE_MEASUREMENT_ID=G-P9Y0SCVENL
+VITE_FIREBASE_API_KEY=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_AUTH_DOMAIN=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_PROJECT_ID=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_STORAGE_BUCKET=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_MESSAGING_SENDER_ID=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_APP_ID=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_MEASUREMENT_ID=<from Firebase Console → Project settings → Your apps>
 ```
 
 #### **Production Environment** (`apps/web/.env.production`)
 
 ```bash
-VITE_FIREBASE_API_KEY=AIzaSyBAZn6y3A-T73ZB2JRGhnny7j0hFe96ag8
-VITE_FIREBASE_AUTH_DOMAIN=fitspark-production.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=fitspark-production
-VITE_FIREBASE_STORAGE_BUCKET=fitspark-production.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=265586705069
-VITE_FIREBASE_APP_ID=1:265586705069:web:946b71978b7b60be7cfc24
-VITE_FIREBASE_MEASUREMENT_ID=G-YRBXWNXHHF
+VITE_FIREBASE_API_KEY=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_AUTH_DOMAIN=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_PROJECT_ID=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_STORAGE_BUCKET=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_MESSAGING_SENDER_ID=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_APP_ID=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_MEASUREMENT_ID=<from Firebase Console → Project settings → Your apps>
 ```
 
 ## 🚀 **Build Commands**
