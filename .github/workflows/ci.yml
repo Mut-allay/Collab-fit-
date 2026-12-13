@@ -117,13 +117,8 @@ jobs:
       - name: Web tests
         run: pnpm --filter @fitspark/web run test:run
 
-      - name: Install API dependencies
-        run: npm ci
-        working-directory: api
-
       - name: API tests
-        run: npm test
-        working-directory: api
+        run: pnpm --filter fitspark-api test
 
   deploy-preview:
     runs-on: ubuntu-latest
