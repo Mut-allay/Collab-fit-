@@ -82,7 +82,8 @@ api/               Express server on Render: Google Health OAuth + sync, leaderb
   - `ProtectedRoute` → `AppLayout` (top header + `BottomNav`) — `/dashboard`, `/leaderboard`, `/profile`, `/plans`, `/teams`, `/progress`, etc. `ProtectedRoute` also redirects users who haven't finished `/onboarding`.
   - Standalone (no shell) — `/workout/:planId/:phaseId`, `/workout-summary/:planId/:phaseId`
 - **Demo screens**: Social, Map, Workouts catalogue, Corporate, Challenges and Active Workout still use hard-coded data. They are only routed/linked when `VITE_SHOW_DEMO_SCREENS=true` (`lib/features.ts`). Wire them to Firestore before turning the flag on in production.
-- **Auth**: `contexts/AuthContext.tsx` manages `currentUser` + `userProfile`. All Firebase auth calls go through `lib/authService.ts`.
+- **Auth**: `contexts/AuthContext.tsx` manages `currentUser` + `userProfile`. All Firebase auth calls go through `lib/authService.ts`. Sign-in is email/password or Google (`signInWithGoogle`: popup, redirect fallback when popups are blocked; creates `users/{uid}` on first sign-in). The Google provider must be enabled in Firebase Console → Authentication, and each hosting domain listed under Authorized domains.
+- **Onboarding**: `lib/onboarding.ts` — done when `users/{uid}.onboardingCompleted` is true (or the older per-browser localStorage flag is set).
 - **State**: TanStack Query for server state. React Context for auth.
 - **Path alias**: `@/` maps to `apps/web/src/`.
 - **Build**: `vite.config.ts` splits Firebase, React and Framer Motion into separate vendor chunks. Vitest supplies placeholder `VITE_FIREBASE_*` values, so tests need no `.env`.

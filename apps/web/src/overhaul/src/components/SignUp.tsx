@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import type { AuthProps } from "@/overhaul/src/types";
 import BrandMark, { BRAND_NAME } from "./BrandMark";
+import GoogleSignInButton, { OrDivider } from "./GoogleSignInButton";
 
 function validatePassword(pw: string): string | null {
   if (pw.length < 8) return "Password must be at least 8 characters.";
@@ -73,6 +74,10 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
 
         {/* Signup Form */}
         <section className="bg-surface-container-low rounded-lg p-8 shadow-2xl relative overflow-hidden backdrop-blur-sm border border-outline-variant/10">
+          <div className="mb-8 space-y-6">
+            <GoogleSignInButton label="Sign up with Google" />
+            <OrDivider />
+          </div>
           <form className="space-y-8" onSubmit={handleSubmit}>
             <div className="space-y-2">
               <label className="font-label text-xs uppercase tracking-widest text-on-surface-variant block ml-1">Name</label>

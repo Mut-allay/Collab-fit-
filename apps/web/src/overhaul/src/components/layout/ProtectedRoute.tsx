@@ -1,10 +1,6 @@
 import { Navigate, useLocation, Outlet } from "react-router-dom";
 import { useAuth } from "../../../../contexts/AuthContext";
-
-function onboardingComplete() {
-  if (typeof window === "undefined") return false;
-  return window.localStorage.getItem("fitlit-onboarding-complete") === "true";
-}
+import { isOnboardingComplete } from "@/lib/onboarding";
 
 interface Props {
   /** When false, skips the onboarding-redirect guard (used for the /onboarding route itself). */
@@ -12,7 +8,7 @@ interface Props {
 }
 
 export default function ProtectedRoute({ onboardingGuard = true }: Props) {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, userProfile, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -29,7 +25,7 @@ export default function ProtectedRoute({ onboardingGuard = true }: Props) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (onboardingGuard && !onboardingComplete()) {
+  if (onboardingGuard && !isOnboardingComplete(userProfile)) {
     return <Navigate to="/onboarding" replace />;
   }
 

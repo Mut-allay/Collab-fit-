@@ -9,14 +9,13 @@ import OnboardingStep3 from "./OnboardingStep3";
 import OnboardingStep4 from "./OnboardingStep4";
 import OnboardingSuccess from "./OnboardingSuccess";
 import type { OnboardingMetrics } from "@/overhaul/src/types";
-
-const ONBOARDING_FLAG = "fitlit-onboarding-complete";
+import { markOnboardingCompleteLocally } from "@/lib/onboarding";
 
 export default function OnboardingFlow() {
   const { step, metrics, updateMetrics, setStep, reset } = useOnboardingStore();
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const { currentUser } = useAuth();
+  const { currentUser, updateUserProfile } = useAuth();
 
   const handleUpdateMetrics = (data: Partial<OnboardingMetrics>) =>
     updateMetrics(data);
@@ -34,7 +33,13 @@ export default function OnboardingFlow() {
     setIsLoading(true);
     await new Promise((r) => setTimeout(r, 800));
     setIsLoading(false);
-    window.localStorage.setItem(ONBOARDING_FLAG, "true");
+    markOnboardingCompleteLocally();
+    // Saved on the profile too, so signing in on another device skips onboarding.
+    try {
+      await updateUserProfile({ onboardingCompleted: true });
+    } catch (err) {
+      console.error("Could not save onboarding status:", err);
+    }
     setStep(5);
   };
 

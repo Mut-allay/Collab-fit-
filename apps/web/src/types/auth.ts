@@ -24,6 +24,8 @@ export interface AuthContextType {
     displayName?: string
   ) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
+  /** Google sign-in/sign-up. Resolves false if the user cancelled. */
+  loginWithGoogle: () => Promise<boolean>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   updateUserProfile: (data: Partial<FitSparkUser>) => Promise<void>;

@@ -3,6 +3,7 @@ import { ArrowRight, Footprints, Trophy, Users } from "lucide-react";
 import { AuthProps } from "@/overhaul/src/types";
 import BrandMark, { BRAND_NAME } from "./BrandMark";
 import HeroBackdrop from "./HeroBackdrop";
+import GoogleSignInButton from "./GoogleSignInButton";
 
 const FEATURES = [
   { icon: Footprints, label: "Steps synced from your phone" },
@@ -62,6 +63,8 @@ export default function AuthLanding({ onNavigate }: AuthProps) {
             >
               I already have an account
             </button>
+
+            <GoogleSignInButton className="bg-transparent border-outline-variant/30" />
           </div>
 
           <footer className="mt-12 text-[11px] font-label text-on-surface-variant/60">

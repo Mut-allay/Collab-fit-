@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import type { AuthProps } from "@/overhaul/src/types";
 import BrandMark from "./BrandMark";
 import HeroBackdrop from "./HeroBackdrop";
+import GoogleSignInButton, { OrDivider } from "./GoogleSignInButton";
 
 const inputCls =
   "w-full bg-surface-container border-none rounded-lg px-5 py-4 text-on-surface placeholder-on-surface-variant/40 focus:ring-2 focus:ring-primary-container transition-all outline-none";
@@ -81,11 +82,16 @@ export default function Login({ onNavigate, onSuccess }: AuthProps) {
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="w-full max-w-md mx-auto my-auto py-10 space-y-10"
+          className="w-full max-w-md mx-auto my-auto py-10 space-y-8"
         >
           <div className="space-y-2">
             <h1 className="font-headline text-4xl font-extrabold tracking-tight">Log in</h1>
             <p className="text-on-surface-variant font-body">Welcome back. Sign in to see your progress.</p>
+          </div>
+
+          <div className="space-y-6">
+            <GoogleSignInButton />
+            <OrDivider />
           </div>
 
           <form className="space-y-6" onSubmit={handleSubmit}>
