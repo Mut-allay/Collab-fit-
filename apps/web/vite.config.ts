@@ -47,4 +47,20 @@ export default defineConfig({
       { find: "~", replacement: path.resolve(__dirname, "../../node_modules") },
     ],
   },
+  build: {
+    // The Firebase SDK alone is ~530 kB minified; everything else is well under.
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        // Large libraries get their own long-cached chunks.
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (id.includes("/firebase/") || id.includes("/@firebase/")) return "firebase";
+          if (id.includes("/framer-motion/") || id.includes("/motion-")) return "motion";
+          if (/\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return "react";
+          return undefined;
+        },
+      },
+    },
+  },
 });

@@ -2,13 +2,22 @@ import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Home, Dumbbell, MapPin, Users, Trophy } from "lucide-react";
 
-const TABS = [
-  { to: "/dashboard", label: "Home", icon: Home },
-  { to: "/workouts", label: "Workout", icon: Dumbbell },
-  { to: "/map", label: "Map", icon: MapPin },
-  { to: "/social", label: "Social", icon: Users },
-  { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
-];
+import { SHOW_DEMO_SCREENS } from "@/lib/features";
+
+const TABS = SHOW_DEMO_SCREENS
+  ? [
+      { to: "/dashboard", label: "Home", icon: Home },
+      { to: "/workouts", label: "Workout", icon: Dumbbell },
+      { to: "/map", label: "Map", icon: MapPin },
+      { to: "/social", label: "Social", icon: Users },
+      { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
+    ]
+  : [
+      { to: "/dashboard", label: "Home", icon: Home },
+      { to: "/plans", label: "Workout", icon: Dumbbell },
+      { to: "/teams", label: "Teams", icon: Users },
+      { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
+    ];
 
 export default function BottomNav() {
   return (

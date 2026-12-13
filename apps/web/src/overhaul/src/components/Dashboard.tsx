@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { SHOW_DEMO_SCREENS } from "@/lib/features";
 import {
   Zap,
   Bell,
@@ -168,9 +169,12 @@ export default function Dashboard({
             <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
             <div className="absolute bottom-0 p-8 w-full space-y-4">
               <span className="inline-block bg-error text-on-error font-label text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
-                Upcoming Session
+                {SHOW_DEMO_SCREENS ? "Upcoming Session" : "Train today"}
               </span>
-              <h2 className="font-headline text-5xl font-black italic uppercase leading-[0.9]">Full Body HIIT</h2>
+              <h2 className="font-headline text-5xl font-black italic uppercase leading-[0.9]">
+                {SHOW_DEMO_SCREENS ? "Full Body HIIT" : "Pick a workout plan"}
+              </h2>
+              {SHOW_DEMO_SCREENS && (
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-1 text-on-surface-variant font-label text-xs uppercase tracking-widest">
                   <Clock className="w-4 h-4" />
@@ -181,11 +185,12 @@ export default function Dashboard({
                   Hard
                 </div>
               </div>
+              )}
               <button 
-                onClick={() => onNavigate("active-workout")}
+                onClick={() => onNavigate(SHOW_DEMO_SCREENS ? "active-workout" : "plans")}
                 className="bg-kinetic-gradient text-on-primary-fixed px-10 py-4 rounded-xl font-headline font-bold text-lg uppercase tracking-widest active:scale-95 transition-all shadow-xl shadow-primary/20"
               >
-                Start Now
+                {SHOW_DEMO_SCREENS ? "Start Now" : "Browse plans"}
               </button>
             </div>
           </div>
@@ -288,6 +293,7 @@ export default function Dashboard({
             </div>
 
             {/* Corporate Hub Access */}
+            {SHOW_DEMO_SCREENS && (
             <motion.div 
               whileHover={{ scale: 1.02 }}
               onClick={() => onNavigate("corporate")}
@@ -306,6 +312,7 @@ export default function Dashboard({
                 Colleague Battle • Rank #01
               </p>
             </motion.div>
+            )}
           </div>
         </div>
 
