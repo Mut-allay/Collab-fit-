@@ -89,3 +89,6 @@ docs/private-notes.md
 
 # Firebase Auth exports contain password hashes — never commit
 auth-export*.json
+
+# TypeScript incremental build info
+*.tsbuildinfo
