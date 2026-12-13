@@ -32,8 +32,11 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
-// Initialize Analytics (only in production)
+// Initialize Analytics only in the browser and when a measurement ID is set
+// (it is not in tests or local setups without one).
 export const analytics =
-  typeof window !== "undefined" ? getAnalytics(app) : null;
+  typeof window !== "undefined" && firebaseConfig.measurementId
+    ? getAnalytics(app)
+    : null;
 
 export default app;
