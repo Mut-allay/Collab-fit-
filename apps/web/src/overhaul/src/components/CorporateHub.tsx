@@ -279,7 +279,7 @@ export default function CorporateHub() {
             <p className="font-headline text-2xl font-black tracking-[0.5em] text-on-surface-variant/40 uppercase italic">TechCorp</p>
             <div className="h-[2px] w-12 bg-primary-container/20" />
           </div>
-          <p className="text-on-surface-variant font-label text-[8px] uppercase tracking-[0.3em] font-black opacity-30">Powered by Kinetic High-Performance Editorial Engine</p>
+          <p className="text-on-surface-variant font-label text-[8px] uppercase tracking-[0.3em] font-black opacity-30">Powered by Fit &amp; Lit</p>
         </section>
       </main>
     </div>

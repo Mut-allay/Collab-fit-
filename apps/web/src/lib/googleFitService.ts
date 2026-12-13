@@ -74,7 +74,7 @@ export async function syncGoogleFitNow(idToken: string): Promise<void> {
 /** User-facing message for the `?googleFit=error&reason=...` OAuth redirect. */
 export function connectErrorMessage(reason: string | null): string {
   if (reason === 'scope_denied') {
-    return 'Please allow access to your activity and fitness data so FitSpark can read your steps.';
+    return 'Please allow access to your activity and fitness data so Fit & Lit can read your steps.';
   }
   return 'Could not connect Google Health. Please try again.';
 }

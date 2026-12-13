@@ -103,7 +103,7 @@ export default function RunClubMap({ onNavigate }: RunClubMapProps) {
             />
           </div>
           <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed">
-            FIT&LIT
+            FIT &amp; LIT
           </h1>
         </div>
         <div className="flex items-center gap-4">

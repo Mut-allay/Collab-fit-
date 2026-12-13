@@ -138,7 +138,7 @@ export default function SocialFeed({ onNavigate }: SocialFeedProps) {
             />
           </button>
           <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed">
-            Fit&Lit
+            Fit &amp; Lit
           </h1>
         </div>
         <button className="text-primary-fixed hover:bg-surface-container transition-colors p-2 rounded-full active:scale-95 duration-200">

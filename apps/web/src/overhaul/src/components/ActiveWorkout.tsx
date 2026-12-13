@@ -57,7 +57,7 @@ export default function ActiveWorkout({ onNavigate }: ActiveWorkoutProps) {
       <header className="fixed top-0 w-full z-50 bg-slate-950/60 backdrop-blur-2xl flex justify-between items-center px-6 h-20 w-full border-b border-outline-variant/10">
         <div className="flex items-center gap-4">
           <Bolt className="text-primary-fixed w-6 h-6 fill-current" />
-          <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed tracking-widest">FIT&LIT</h1>
+          <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed tracking-widest">FIT &amp; LIT</h1>
         </div>
         <div className="flex items-center gap-6">
           <button className="text-on-surface-variant hover:text-primary transition-colors cursor-pointer active:scale-95 duration-200">

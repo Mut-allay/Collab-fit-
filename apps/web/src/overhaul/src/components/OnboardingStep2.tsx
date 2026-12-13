@@ -36,7 +36,7 @@ export default function OnboardingStep2({
           Tell us about your <span className="text-primary-fixed italic">fitness journey.</span>
         </h2>
         <p className="text-on-surface-variant text-lg max-w-md">
-          Precision starts with the right data. Help us tailor your kinetic profile.
+          Precision starts with the right data. Help us tailor your profile.
         </p>
       </div>
 
@@ -86,7 +86,7 @@ export default function OnboardingStep2({
               </label>
               <input
                 type="text"
-                placeholder="e.g., TECHCORP-2024"
+                placeholder="e.g., ACME-2026"
                 value={metrics.joinCode || ""}
                 onChange={(e) => onUpdateMetrics({ joinCode: e.target.value })}
                 className="w-full bg-surface-container p-4 rounded-xl border border-outline-variant/10 focus:ring-1 focus:ring-primary-dim outline-none transition-all"

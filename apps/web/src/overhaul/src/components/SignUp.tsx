@@ -4,6 +4,7 @@ import { X, User, Mail, Lock, Check, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import type { AuthProps } from "@/overhaul/src/types";
+import BrandMark, { BRAND_NAME } from "./BrandMark";
 
 function validatePassword(pw: string): string | null {
   if (pw.length < 8) return "Password must be at least 8 characters.";
@@ -44,12 +45,11 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
   return (
     <main className="bg-background text-on-surface font-body min-h-screen flex flex-col items-center">
       {/* Top AppBar */}
-      <header className="fixed top-0 w-full z-50 bg-background/60 backdrop-blur-xl flex justify-between items-center px-6 h-16 shadow-2xl">
-        <div className="text-2xl font-black italic text-primary tracking-widest font-headline uppercase hover:cursor-pointer" onClick={() => onNavigate("landing")}>
-          KINETIC
-        </div>
+      <header className="fixed top-0 w-full z-50 bg-background/90 backdrop-blur-xl flex justify-between items-center px-6 h-16 border-b border-outline-variant/10">
+        <BrandMark onClick={() => onNavigate("landing")} />
         <button
           type="button"
+          aria-label="Close"
           onClick={() => onNavigate("landing")}
           className="text-on-surface hover:opacity-80 transition-opacity active:scale-95 duration-200"
         >
@@ -67,7 +67,7 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
             Create your <span className="text-primary italic">account</span>
           </h1>
           <p className="mt-4 text-on-surface-variant max-w-xl">
-            Enter your name, email, and password to get started. Your profile details will be completed in the next step.
+            Enter your name, email and a password. You can fill in your profile in the next step.
           </p>
         </div>
 
@@ -75,11 +75,12 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
         <section className="bg-surface-container-low rounded-lg p-8 shadow-2xl relative overflow-hidden backdrop-blur-sm border border-outline-variant/10">
           <form className="space-y-8" onSubmit={handleSubmit}>
             <div className="space-y-2">
-              <label className="font-label text-xs uppercase tracking-widest text-on-surface-variant block ml-1">Athlete Name</label>
+              <label className="font-label text-xs uppercase tracking-widest text-on-surface-variant block ml-1">Name</label>
               <div className="relative group">
                 <input
                   className="w-full bg-surface-container-lowest border-none rounded-md px-5 py-4 text-on-surface focus:ring-2 focus:ring-primary-container transition-all placeholder:text-on-surface-variant/30 font-body outline-none"
-                  placeholder="e.g. Marcus Vane"
+                  placeholder="Your name"
+                  autoComplete="name"
                   required
                   type="text"
                   value={displayName}
@@ -91,11 +92,12 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
             </div>
 
             <div className="space-y-2">
-              <label className="font-label text-xs uppercase tracking-widest text-on-surface-variant block ml-1">Digital Address</label>
+              <label className="font-label text-xs uppercase tracking-widest text-on-surface-variant block ml-1">Email</label>
               <div className="relative group">
                 <input
                   className="w-full bg-surface-container-lowest border-none rounded-md px-5 py-4 text-on-surface focus:ring-2 focus:ring-primary-container transition-all placeholder:text-on-surface-variant/30 font-body outline-none"
-                  placeholder="marcus@kinetic.com"
+                  placeholder="you@example.com"
+                  autoComplete="email"
                   required
                   type="email"
                   value={email}
@@ -107,11 +109,13 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
             </div>
 
             <div className="space-y-2">
-              <label className="font-label text-xs uppercase tracking-widest text-on-surface-variant block ml-1">Secure Vault</label>
+              <label className="font-label text-xs uppercase tracking-widest text-on-surface-variant block ml-1">Password</label>
               <div className="relative group">
                 <input
                   className="w-full bg-surface-container-lowest border-none rounded-md px-5 py-4 text-on-surface focus:ring-2 focus:ring-primary-container transition-all placeholder:text-on-surface-variant/30 font-body outline-none"
-                  placeholder="••••••••••••"
+                  placeholder="Choose a password"
+                  autoComplete="new-password"
+                  aria-describedby="password-hint"
                   required
                   type="password"
                   value={password}
@@ -120,6 +124,9 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
                 />
                 <Lock className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40 w-5 h-5" />
               </div>
+              <p id="password-hint" className="ml-1 text-xs text-on-surface-variant/70">
+                At least 8 characters, with an uppercase letter, a lowercase letter and a number.
+              </p>
             </div>
 
             <div className="flex items-start gap-4 py-2">
@@ -132,8 +139,8 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
                 />
                 <Check className="absolute text-on-primary-fixed pointer-events-none opacity-0 peer-checked:opacity-100 w-4 h-4" />
               </div>
-              <label className="font-label text-xs text-on-surface-variant leading-relaxed cursor-pointer" htmlFor="terms">
-                I AGREE TO THE <span className="text-on-surface font-bold underline underline-offset-4">KINETIC PERFORMANCE TERMS</span> AND RECOGNIZE THAT INTENSE TRAINING REQUIRES PRECISION DATA TRACKING.
+              <label className="font-body text-sm text-on-surface-variant leading-relaxed cursor-pointer" htmlFor="terms">
+                I agree to the {BRAND_NAME} terms and understand that my step and calorie totals are shared with my team.
               </label>
             </div>
 
@@ -143,7 +150,7 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
                 type="submit"
                 disabled={isLoading}
               >
-                {isLoading ? "Creating…" : "CREATE ACCOUNT"}
+                {isLoading ? "Creating…" : "Create account"}
                 {!isLoading && <ArrowRight className="w-6 h-6" />}
               </button>
             </div>
@@ -152,25 +159,12 @@ export default function SignUp({ onNavigate, onSuccess }: AuthProps) {
 
         {/* Secondary Nav */}
         <div className="mt-8 text-center">
-          <p className="font-label text-xs text-on-surface-variant tracking-wider uppercase">
-            Already Part of the Elite?
+          <p className="font-label text-sm text-on-surface-variant">
+            Already have an account?
             <button type="button" onClick={() => onNavigate("login")} className="text-primary font-bold hover:underline underline-offset-4 ml-1">
-              Sign In
+              Log in
             </button>
           </p>
-        </div>
-
-        {/* Visual Anchor */}
-        <div className="mt-16 relative h-48 w-full rounded-lg overflow-hidden group">
-          <img
-            alt="Performance athlete"
-            className="w-full h-full object-cover opacity-40 grayscale group-hover:grayscale-0 transition-all duration-700"
-            src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-          <div className="absolute bottom-6 left-6">
-            <span className="text-primary-container font-headline font-black text-xl italic tracking-tighter">UNLEASH THE DATA.</span>
-          </div>
         </div>
       </motion.div>
     </main>

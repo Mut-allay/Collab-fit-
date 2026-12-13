@@ -106,7 +106,7 @@ export function useWorkoutSummary() {
       `Duration: ${formatDuration(session.duration)}\n` +
       `Total Volume: ${session.totalVolume}kg\n` +
       `Sets: ${session.sets.length}\n\n` +
-      `#FitSpark #Fitness #Workout`;
+      `#FitAndLit #Fitness #Workout`;
 
     if (navigator.share) {
       navigator

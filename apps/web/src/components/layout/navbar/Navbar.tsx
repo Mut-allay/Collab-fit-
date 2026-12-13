@@ -42,7 +42,7 @@ export default function Navbar({ variant = "app" }: NavbarProps) {
               <span className="text-white font-bold text-lg font-pacifico">FS</span>
             </motion.div>
             <h1 className="text-2xl font-bold font-pacifico text-white">
-              FitSpark
+              Fit &amp; Lit
             </h1>
             {variant === "landing" && (
               <Badge variant="outline" className="ml-2 text-xs border-cyan-500/30 text-cyan-300 bg-black/40">

@@ -62,7 +62,7 @@ export default function Workouts({ onNavigate }: WorkoutsProps) {
         <div className="flex items-center gap-2">
           <Bolt className="text-primary-fixed w-6 h-6 fill-current" />
           <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed tracking-widest">
-            FIT&LIT
+            FIT &amp; LIT
           </h1>
         </div>
         <div className="flex items-center gap-3">
