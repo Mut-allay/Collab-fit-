@@ -528,12 +528,10 @@ Populate the database with initial data (exercises, workout plans) required for 
 ### **Seeding Scripts**
 
 ```bash
-# Seed staging database
-cd packages/seeding
-node scripts/seed-client.js
-
-# Seed production database (requires auth)
-node scripts/seed-firestore-production.js
+# Needs a service account key — see packages/seeding/.env.example
+pnpm seed              # staging
+pnpm seed:production   # production
+pnpm --filter @fitspark/seeding verify
 ```
 
 ### **What Gets Seeded**

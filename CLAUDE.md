@@ -16,7 +16,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Frontend**: React 19, TypeScript, Vite, TailwindCSS, Radix UI, Framer Motion, Recharts, React Hook Form + Zod, TanStack Query, React Router v6
 - **Backend**: Firebase (Auth, Firestore, Hosting), Express server on Render (`api/`)
 - **Shared types**: `packages/shared` — Zod schemas + TypeScript types exported to the frontend
-- **Database seeding**: `packages/seeding/scripts/seed-client.js`
+- **Database seeding**: `packages/seeding/scripts/seed-firestore.js` (Firebase Admin SDK; credentials per `packages/seeding/.env.example`, shared setup in `scripts/admin.js`)
 
 ---
 
@@ -50,8 +50,11 @@ firebase deploy --only firestore:indexes
 firebase deploy --only firestore:rules
 
 
-# Seed Firestore
-pnpm seed
+# Seed Firestore (Admin SDK; needs a service account key, see packages/seeding/.env.example)
+pnpm seed                   # exercises + workout plans → staging
+pnpm seed:production        # → production
+pnpm --filter @fitspark/seeding verify
+node packages/seeding/scripts/seed-workout-history.js --email <email>  # sample workouts for one user
 ```
 
 **Package manager**: `pnpm@9.15.9` required. **Node**: `20.x`.

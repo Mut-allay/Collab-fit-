@@ -1,17 +1,10 @@
-const admin = require("firebase-admin");
-
-// Initialize Firebase Admin for staging
-if (!admin.apps.length) {
-  admin.initializeApp({
-    projectId: "fitspark-staging",
-  });
-}
-
-const db = admin.firestore();
-
-// User data for Test User
-const USER_ID = "test_user_id"; // We'll need to get the actual UID
-const USER_EMAIL = "user@example.com";
+/**
+ * Seed ~3 weeks of sample workout logs for one existing user (for testing the
+ * progress screens).
+ *
+ *   node scripts/seed-workout-history.js --email someone@example.com [--production]
+ */
+const { admin, db, auth, getArg, projectId } = require("./admin");
 
 // Exercise data for realistic workouts
 const EXERCISES = [
@@ -103,7 +96,7 @@ function generateWorkout(date, dayOffset) {
   });
 
   return {
-    userId: USER_ID,
+    userId: null, // set to the real UID before writing
     workoutPlanId: "beginner-strength",
     phaseId: "day-1",
     phaseName: "Strength Training",
@@ -115,35 +108,24 @@ function generateWorkout(date, dayOffset) {
   };
 }
 
-async function findUserByEmail() {
+async function findUserId(email) {
   try {
-    // Try to find user by email in Firestore
-    const usersRef = db.collection("users");
-    const snapshot = await usersRef.where("email", "==", USER_EMAIL).get();
-
-    if (!snapshot.empty) {
-      const userDoc = snapshot.docs[0];
-      console.log(
-        `✅ Found user: ${userDoc.data().displayName} (${userDoc.id})`
-      );
-      return userDoc.id;
-    } else {
-      console.log(`❌ User with email ${USER_EMAIL} not found in Firestore`);
-      console.log("Creating test user data...");
-      return USER_ID; // Use test ID
-    }
+    const user = await auth.getUserByEmail(email);
+    console.log(`✅ Found user ${user.email} (${user.uid})`);
+    return user.uid;
   } catch (error) {
-    console.error("Error finding user:", error);
-    return USER_ID;
+    if (error.code === "auth/user-not-found") {
+      throw new Error(`No user with email ${email}. Sign up in the app first.`);
+    }
+    throw error;
   }
 }
 
-async function seedWorkoutHistory() {
-  console.log("🏋️ Seeding workout history for Test User...\n");
+async function seedWorkoutHistory(email) {
+  console.log(`🏋️ Seeding workout history for ${email}...\n`);
 
   try {
-    // Find the actual user ID
-    const actualUserId = await findUserByEmail();
+    const actualUserId = await findUserId(email);
 
     // Generate workout history
     const workouts = generateWorkoutHistory();
@@ -184,18 +166,21 @@ async function seedWorkoutHistory() {
     );
 
     console.log(
-      "\n🌐 Check your data at: https://console.firebase.google.com/project/fitspark-staging/firestore"
-    );
-    console.log(
-      "🎯 Test the progress features at: https://fitspark-staging.web.app/progress"
+      `\n🌐 Check your data at: https://console.firebase.google.com/project/${projectId}/firestore`
     );
   } catch (error) {
-    console.error("❌ Error seeding workout history:", error);
+    console.error("❌ Error seeding workout history:", error.message);
+    throw error;
   }
 }
 
 if (require.main === module) {
-  seedWorkoutHistory()
+  const email = getArg("email");
+  if (!email) {
+    console.error("Usage: node scripts/seed-workout-history.js --email <email> [--production]");
+    process.exit(1);
+  }
+  seedWorkoutHistory(email)
     .then(() => process.exit(0))
     .catch((error) => {
       console.error(error);

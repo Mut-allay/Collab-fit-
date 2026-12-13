@@ -92,3 +92,7 @@ auth-export*.json
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Service account keys — never commit
+*service-account*.json
+*-firebase-adminsdk-*.json
