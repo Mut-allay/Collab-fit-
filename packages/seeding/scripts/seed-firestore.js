@@ -1,17 +1,14 @@
-const admin = require("firebase-admin");
+/**
+ * Seed the exercise library and workout plans (Admin SDK, bypasses rules).
+ *
+ *   node scripts/seed-firestore.js                # staging
+ *   node scripts/seed-firestore.js --production   # production
+ */
+const { db, mode, projectId } = require("./admin");
 
-// Initialize Firebase Admin once for all seeding operations
-if (!admin.apps.length) {
-  admin.initializeApp({
-    projectId: "fitspark-staging",
-  });
-}
-
-const db = admin.firestore();
-
-// Import seeding data
-const { exercises } = require("./seed-exercises");
-const { workoutPlans } = require("./seed-plans");
+// Production has its own (larger) data set.
+const { exercises } = require(mode === "production" ? "./seed-exercises-production" : "./seed-exercises");
+const { workoutPlans } = require(mode === "production" ? "./seed-plans-production" : "./seed-plans");
 
 async function seedExercises() {
   console.log("🏋️ Seeding exercises to Firestore...");
@@ -52,7 +49,7 @@ async function seedPlans() {
 }
 
 async function seedFirestore() {
-  console.log("🔥 Starting Firestore seeding process...\n");
+  console.log(`🔥 Seeding ${mode} Firestore...\n`);
 
   try {
     // Seed exercises first (plans reference exercises)
@@ -64,12 +61,12 @@ async function seedFirestore() {
     console.log("");
 
     console.log("🎉 Firestore seeding completed successfully!");
-    console.log("📊 Collections created:");
-    console.log("  - exercises (11 exercises)");
-    console.log("  - workoutPrograms (4 plans)");
+    console.log("📊 Collections written:");
+    console.log(`  - exercises (${exercises.length})`);
+    console.log(`  - workoutPrograms (${workoutPlans.length})`);
     console.log("");
     console.log(
-      "🌐 Check your data at: https://console.firebase.google.com/project/fitspark-staging/firestore"
+      `🌐 Check your data at: https://console.firebase.google.com/project/${projectId}/firestore`
     );
   } catch (error) {
     console.error("❌ Seeding failed:", error);

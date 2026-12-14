@@ -1,11 +1,29 @@
 import path from 'node:path';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { initializeApp } from 'firebase-admin/app';
-import { cert } from 'firebase-admin/app';
+import { getAdminCredential } from './adminCredential.js';
+import { RateLimiter, TeamCodeError, createJoinCode, joinTeamWithCode } from './teamCodes.js';
+import { ChallengeError, createChallenge, joinChallengeWithCode, refreshChallenges } from './challenges.js';
+import {
+  CompanyError,
+  createCompany,
+  joinCompanyWithCode,
+  leaveCompany,
+  refreshCompanyLeaderboards,
+  regenerateCompanyCode,
+} from './companies.js';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { google } from 'googleapis';
+import {
+  HEALTH_SCOPES,
+  HEALTH_API_VERSION,
+  fetchDailyActivity,
+  hasRequiredScopes,
+  addDays,
+} from './googleHealth.js';
 import express from 'express';
 import cors from 'cors';
 
@@ -27,7 +45,7 @@ function getDefaultFrontendUrl() {
 }
 
 /**
- * After Google Fit OAuth, redirect only to allowed origins (no open redirects).
+ * After Google Health OAuth, redirect only to allowed origins (no open redirects).
  * Allows localhost / 127.0.0.1 and any origin listed in FRONTEND_URL.
  */
 function isAllowedReturnOrigin(returnOrigin) {
@@ -64,27 +82,6 @@ function getCorsOriginOption() {
   if (list.length === 0) return '*';
   if (list.length === 1) return list[0];
   return list;
-}
-
-function getAdminCredential() {
-  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT?.trim();
-  if (rawJson?.startsWith('{')) {
-    const sa = JSON.parse(rawJson);
-    return cert({
-      projectId: sa.project_id,
-      clientEmail: sa.client_email,
-      privateKey: sa.private_key.replace(/\\n/g, '\n'),
-    });
-  }
-  const projectId = process.env.FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
-  if (!projectId || !clientEmail || !privateKey) {
-    throw new Error(
-      'Set FIREBASE_SERVICE_ACCOUNT (JSON) or FIREBASE_PROJECT_ID + FIREBASE_CLIENT_EMAIL + FIREBASE_PRIVATE_KEY',
-    );
-  }
-  return cert({ projectId, clientEmail, privateKey });
 }
 
 // ---------------------------------------------------------------------------
@@ -126,11 +123,21 @@ function createOAuth2Client(refreshToken = null) {
 // ---------------------------------------------------------------------------
 
 // For cron-job.org endpoints — shared API key in Authorization header
+// Compared in constant time so response timing can't leak the key.
 function verifyApiKey(req, res, next) {
-  if (req.headers.authorization !== `Bearer ${process.env.API_SECRET_KEY}`) {
+  const secret = process.env.API_SECRET_KEY;
+  const header = req.headers.authorization || '';
+  if (!secret || !safeEqual(header, `Bearer ${secret}`)) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
   next();
+}
+
+function safeEqual(a, b) {
+  // Hash first so both buffers have equal length (timingSafeEqual requires it).
+  const ha = createHash('sha256').update(a).digest();
+  const hb = createHash('sha256').update(b).digest();
+  return timingSafeEqual(ha, hb);
 }
 
 // For user-facing endpoints — Firebase ID token
@@ -156,7 +163,9 @@ app.get('/health', (_req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// Google Fit OAuth flow
+// Google Health OAuth flow
+// (Firestore fields keep their historical `googleFit*` names; `googleHealthApi`
+// marks tokens granted for the Google Health API rather than old Google Fit.)
 // ---------------------------------------------------------------------------
 
 /**
@@ -185,11 +194,7 @@ app.get('/api/auth/google', (req, res) => {
   const authUrl = createOAuth2Client().generateAuthUrl({
     access_type: 'offline',
     prompt: 'consent', // Forces Google to return a refresh_token every time
-    scope: [
-      'https://www.googleapis.com/auth/fitness.activity.read',
-      'https://www.googleapis.com/auth/fitness.body.read',
-      'https://www.googleapis.com/auth/fitness.location.read',
-    ],
+    scope: HEALTH_SCOPES,
     state,
   });
 
@@ -246,14 +251,31 @@ app.get('/api/auth/google/callback', async (req, res) => {
       );
     }
 
+    // Google's consent screen lets people untick individual permissions.
+    if (!hasRequiredScopes(tokens.scope)) {
+      console.error('Required Google Health scope not granted for user', userId);
+      return res.redirect(
+        `${frontendUrl}/profile?googleFit=error&reason=scope_denied`,
+      );
+    }
+
     await db.collection('users').doc(userId).update({
       googleFitConnected: true,
       googleFitRefreshToken: tokens.refresh_token,
+      googleHealthApi: HEALTH_API_VERSION,
       googleFitLastSync: null,
       updatedAt: FieldValue.serverTimestamp(),
     });
 
-    console.log(`Google Fit connected for user ${userId}`);
+    console.log(`Google Health connected for user ${userId}`);
+
+    // Pull the last week straight away so the dashboard isn't empty.
+    try {
+      await syncUserActivity({ uid: userId, googleFitRefreshToken: tokens.refresh_token, googleHealthApi: HEALTH_API_VERSION });
+    } catch (err) {
+      console.error(`Initial sync failed for ${userId}:`, err.message);
+    }
+
     return res.redirect(`${frontendUrl}/profile?googleFit=connected`);
   } catch (err) {
     console.error('Error exchanging OAuth code:', err);
@@ -267,9 +289,16 @@ app.get('/api/auth/google/callback', async (req, res) => {
  */
 app.delete('/api/auth/google/disconnect', verifyFirebaseToken, async (req, res) => {
   try {
+    const snap = await db.collection('users').doc(req.uid).get();
+    const refreshToken = snap.data()?.googleFitRefreshToken;
+    if (refreshToken) {
+      // Best effort: also revoke the grant on Google's side.
+      await createOAuth2Client().revokeToken(refreshToken).catch(() => {});
+    }
     await db.collection('users').doc(req.uid).update({
       googleFitConnected: false,
       googleFitRefreshToken: FieldValue.delete(),
+      googleHealthApi: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
     });
     res.json({ success: true });
@@ -294,12 +323,15 @@ app.post('/api/sync-google-fit/me', verifyFirebaseToken, async (req, res) => {
 
     const user = { uid: req.uid, ...snap.data() };
     if (!user.googleFitConnected || !user.googleFitRefreshToken) {
-      return res.status(400).json({ error: 'Google Fit not connected' });
+      return res.status(400).json({ error: 'Google Health not connected' });
     }
 
-    await syncUserGoogleFitData(user);
-    res.json({ success: true, message: 'Sync complete' });
+    const result = await syncUserActivity(user);
+    res.json({ success: true, message: 'Sync complete', daysSynced: result.daysSynced });
   } catch (err) {
+    if (err.code === 'RECONNECT_REQUIRED') {
+      return res.status(409).json({ error: err.message, reconnectRequired: true });
+    }
     console.error('User sync error:', err);
     res.status(500).json({ error: 'Sync failed' });
   }
@@ -323,7 +355,7 @@ app.post('/api/sync-google-fit', verifyApiKey, async (req, res) => {
     for (const docSnap of snapshot.docs) {
       const user = { uid: docSnap.id, ...docSnap.data() };
       try {
-        await syncUserGoogleFitData(user);
+        await syncUserActivity(user);
         results.push({ userId: user.uid, status: 'success' });
       } catch (err) {
         console.error(`Sync failed for ${user.uid}:`, err.message);
@@ -331,6 +363,9 @@ app.post('/api/sync-google-fit', verifyApiKey, async (req, res) => {
       }
     }
 
+    // Fresh activity → rescore battles and company boards (after replying,
+    // so cron-job.org doesn't time out).
+    res.on('finish', () => scheduleCompetitionRefresh(0));
     res.json({
       message: 'Bulk sync complete',
       syncedUsers: results.filter(r => r.status === 'success').length,
@@ -352,7 +387,10 @@ app.post('/api/update-leaderboards', verifyApiKey, async (req, res) => {
     const month = now.toLocaleString('default', { month: 'long' });
     const year = now.getFullYear();
     const result = await performLeaderboardUpdate(month, year);
-    res.json(result);
+    const today = now.toISOString().slice(0, 10);
+    const challenges = await refreshChallenges(db, FieldValue, today);
+    const companies = await refreshCompanyLeaderboards(db, FieldValue, now);
+    res.json({ ...result, ...challenges, ...companies });
   } catch (err) {
     console.error('Leaderboard update error:', err);
     res.status(500).json({ error: 'Internal server error' });
@@ -363,90 +401,92 @@ app.post('/api/update-leaderboards', verifyApiKey, async (req, res) => {
 // Core logic
 // ---------------------------------------------------------------------------
 
-async function syncUserGoogleFitData(user) {
-  const auth = createOAuth2Client(user.googleFitRefreshToken);
-  const fitness = google.fitness({ version: 'v1', auth });
+class ReconnectRequiredError extends Error {
+  constructor(message) {
+    super(message);
+    this.code = 'RECONNECT_REQUIRED';
+  }
+}
 
-  const endTime = new Date();
-  const startTime = new Date();
-  startTime.setDate(startTime.getDate() - 7); // Pull last 7 days on each sync
-
-  await syncActivityData(
-    fitness,
-    user.uid,
-    startTime.getTime().toString(),
-    endTime.getTime().toString(),
-  );
-
-  await db.collection('users').doc(user.uid).update({
-    googleFitLastSync: FieldValue.serverTimestamp(),
+/** Mark the user disconnected so the UI shows "Connect" again. */
+async function markDisconnected(uid, reason) {
+  await db.collection('users').doc(uid).update({
+    googleFitConnected: false,
+    googleFitRefreshToken: FieldValue.delete(),
+    googleHealthApi: FieldValue.delete(),
+    googleFitDisconnectReason: reason,
     updatedAt: FieldValue.serverTimestamp(),
   });
 }
 
-async function syncActivityData(fitness, userId, startTimeMillis, endTimeMillis) {
-  const response = await fitness.users.dataset.aggregate({
-    userId: 'me',
-    requestBody: {
-      aggregateBy: [
-        {
-          dataTypeName: 'com.google.step_count.delta',
-          dataSourceId: 'derived:com.google.step_count.delta:com.google.android.gms:estimated_steps',
-        },
-        {
-          dataTypeName: 'com.google.calories.expended',
-          dataSourceId: 'derived:com.google.calories.expended:com.google.android.gms:from_activities',
-        },
-        {
-          dataTypeName: 'com.google.distance.delta',
-          dataSourceId: 'derived:com.google.distance.delta:com.google.android.gms:merge_distance_delta',
-        },
-      ],
-      bucketByTime: { durationMillis: '86400000' }, // 1 day per bucket
-      startTimeMillis,
-      endTimeMillis,
-    },
-  });
-
-  for (const bucket of response.data.bucket || []) {
-    const date = new Date(parseInt(bucket.startTimeMillis));
-    const dateString = date.toISOString().split('T')[0];
-
-    let steps = 0;
-    let calories = 0;
-    let distanceMeters = 0;
-
-    for (const dataset of bucket.dataset || []) {
-      const sourceId = dataset.dataSourceId || '';
-      for (const point of dataset.point || []) {
-        if (sourceId.includes('step_count')) {
-          steps += point.value?.[0]?.intVal || 0;
-        } else if (sourceId.includes('calories')) {
-          calories += point.value?.[0]?.fpVal || 0;
-        } else if (sourceId.includes('distance')) {
-          distanceMeters += point.value?.[0]?.fpVal || 0;
-        }
-      }
-    }
-
-    if (steps > 0 || calories > 0) {
-      const logId = `${userId}_${dateString}`;
-      await db.collection('dailyActivityLogs').doc(logId).set(
-        {
-          id: logId,
-          userId,
-          date: dateString,
-          steps,
-          calories: Math.round(calories),
-          distanceMeters: Math.round(distanceMeters),
-          source: 'google_fit',
-          syncedAt: FieldValue.serverTimestamp(),
-          lastUpdated: FieldValue.serverTimestamp(),
-        },
-        { merge: true },
-      );
-    }
+/**
+ * Pull the last 7 days of device-measured activity from the Google Health API
+ * and upsert one dailyActivityLogs doc per day. Manual entries are excluded
+ * (see googleHealth.js).
+ */
+async function syncUserActivity(user) {
+  // Tokens from the old Google Fit flow don't carry Health API scopes.
+  if (user.googleHealthApi !== HEALTH_API_VERSION) {
+    await markDisconnected(user.uid, 'google_fit_retired');
+    throw new ReconnectRequiredError(
+      'Google Fit has been replaced by Google Health. Please reconnect.',
+    );
   }
+
+  const auth = createOAuth2Client(user.googleFitRefreshToken);
+  const request = (opts) => auth.request(opts);
+
+  // Civil dates in the user's own time zone. Start 6 days before today (UTC)
+  // and end two days after, so users ahead of UTC still get "today".
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const startDate = addDays(todayUtc, -6);
+  const endDate = addDays(todayUtc, 2);
+
+  let days;
+  try {
+    days = await fetchDailyActivity(request, startDate, endDate);
+  } catch (err) {
+    const status = err.response?.status;
+    const oauthError = err.response?.data?.error;
+    if (oauthError === 'invalid_client' || oauthError === 'unauthorized_client') {
+      // Our GOOGLE_CLIENT_ID / SECRET are wrong — not the user's fault.
+      throw new Error(`Google OAuth client misconfigured (${oauthError})`);
+    }
+    if (oauthError === 'invalid_grant' || status === 401 || status === 403) {
+      // Revoked access, expired grant, or missing scope — user must reconnect.
+      await markDisconnected(user.uid, 'access_revoked');
+      throw new ReconnectRequiredError('Google Health access was revoked. Please reconnect.');
+    }
+    throw err;
+  }
+
+  const batch = db.batch();
+  for (const day of days) {
+    const logId = `${user.uid}_${day.date}`;
+    batch.set(
+      db.collection('dailyActivityLogs').doc(logId),
+      {
+        id: logId,
+        userId: user.uid,
+        date: day.date,
+        steps: day.steps,
+        calories: day.calories,
+        distanceMeters: day.distanceMeters,
+        source: 'google_health',
+        syncedAt: FieldValue.serverTimestamp(),
+        lastUpdated: FieldValue.serverTimestamp(),
+      },
+      { merge: true },
+    );
+  }
+  batch.update(db.collection('users').doc(user.uid), {
+    googleFitLastSync: FieldValue.serverTimestamp(),
+    googleFitDisconnectReason: FieldValue.delete(),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  await batch.commit();
+
+  return { daysSynced: days.length };
 }
 
 async function performLeaderboardUpdate(month, year) {
@@ -534,6 +574,144 @@ async function calculateTeamStats(team, month, year) {
     members: memberStats,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Team join codes (see teamCodes.js)
+// ---------------------------------------------------------------------------
+
+// 10 join attempts per user per 10 minutes stops anyone guessing codes.
+const joinLimiter = new RateLimiter(10, 10 * 60 * 1000);
+
+function sendTeamCodeError(res, err, label) {
+  if (err instanceof TeamCodeError) return res.status(err.status).json({ error: err.message });
+  console.error(`${label}:`, err);
+  return res.status(500).json({ error: 'Something went wrong. Try again.' });
+}
+
+/** Join the team that owns a code. Body: { code } */
+app.post('/api/teams/join', verifyFirebaseToken, async (req, res) => {
+  if (!joinLimiter.hit(req.uid)) {
+    return res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' });
+  }
+  try {
+    const result = await joinTeamWithCode(db, FieldValue, req.uid, req.body?.code);
+    res.json(result);
+  } catch (err) {
+    sendTeamCodeError(res, err, 'Team join error');
+  }
+});
+
+/** Create or replace a team's join code (leader only). */
+app.post('/api/teams/:teamId/join-code', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await createJoinCode(db, FieldValue, req.uid, req.params.teamId);
+    res.json(result);
+  } catch (err) {
+    sendTeamCodeError(res, err, 'Join code error');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Team battles (see challenges.js) and corporate hub (see companies.js)
+// ---------------------------------------------------------------------------
+
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+/** Rescore battles and company boards soon, coalescing bursts of calls. */
+let refreshTimer = null;
+function scheduleCompetitionRefresh(delayMs = 30_000) {
+  if (refreshTimer) return;
+  refreshTimer = setTimeout(async () => {
+    refreshTimer = null;
+    try {
+      await refreshChallenges(db, FieldValue, todayUtc());
+      await refreshCompanyLeaderboards(db, FieldValue, new Date());
+    } catch (err) {
+      console.error('Competition refresh failed:', err);
+    }
+  }, delayMs);
+}
+
+function sendKnownError(res, err, label) {
+  if (err instanceof ChallengeError || err instanceof CompanyError || err instanceof TeamCodeError) {
+    return res.status(err.status).json({ error: err.message });
+  }
+  console.error(`${label}:`, err);
+  return res.status(500).json({ error: 'Something went wrong. Try again.' });
+}
+
+function limited(req, res) {
+  if (joinLimiter.hit(req.uid)) return false;
+  res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' });
+  return true;
+}
+
+/** Start a battle for the caller's team. Body: { name, metric, startDate, endDate } */
+app.post('/api/challenges', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await createChallenge(db, FieldValue, req.uid, req.body, todayUtc());
+    scheduleCompetitionRefresh(5_000);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Create challenge error');
+  }
+});
+
+/** Bring the caller's team into a battle. Body: { code } */
+app.post('/api/challenges/join', verifyFirebaseToken, async (req, res) => {
+  if (limited(req, res)) return;
+  try {
+    const result = await joinChallengeWithCode(db, FieldValue, req.uid, req.body?.code, todayUtc());
+    scheduleCompetitionRefresh(5_000);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Join challenge error');
+  }
+});
+
+/** Set up a company with the caller as admin. Body: { name, department? } */
+app.post('/api/companies', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await createCompany(db, FieldValue, req.uid, req.body);
+    scheduleCompetitionRefresh(5_000);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Create company error');
+  }
+});
+
+/** Join a company. Body: { code, department? } */
+app.post('/api/companies/join', verifyFirebaseToken, async (req, res) => {
+  if (limited(req, res)) return;
+  try {
+    const result = await joinCompanyWithCode(db, FieldValue, req.uid, req.body?.code, req.body?.department);
+    scheduleCompetitionRefresh(5_000);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Join company error');
+  }
+});
+
+/** Leave the caller's company. */
+app.post('/api/companies/leave', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await leaveCompany(db, FieldValue, req.uid);
+    scheduleCompetitionRefresh();
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Leave company error');
+  }
+});
+
+/** Replace the company code (admins only). */
+app.post('/api/companies/:companyId/join-code', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await regenerateCompanyCode(db, FieldValue, req.uid, req.params.companyId);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Company code error');
+  }
+});
 
 // ---------------------------------------------------------------------------
 app.listen(PORT, () => {

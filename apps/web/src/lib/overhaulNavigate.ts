@@ -7,14 +7,13 @@ const ROUTES: Partial<Record<ScreenState, string>> = {
   signup: "/signup",
   dashboard: "/dashboard",
   leaderboard: "/leaderboard",
-  workouts: "/workouts",
   map: "/map",
   social: "/social",
   corporate: "/corporate",
   challenges: "/challenges",
+  teams: "/teams",
   profile: "/profile",
   onboarding: "/onboarding",
-  "active-workout": "/active-workout",
 };
 
 export function createOverhaulNavigate(navigate: NavigateFunction) {

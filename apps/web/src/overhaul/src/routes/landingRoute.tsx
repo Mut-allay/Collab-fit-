@@ -3,28 +3,18 @@ import { useNavigate } from "react-router-dom";
 import AuthLanding from "@/overhaul/src/components/AuthLanding";
 import { useAuth } from "@/contexts/AuthContext";
 import { createOverhaulNavigate } from "@/lib/overhaulNavigate";
-
-const ONBOARDING_FLAG = "fitlit-onboarding-complete";
-
-function shouldRedirectToOnboarding() {
-  if (typeof window === "undefined") return false;
-  return window.localStorage.getItem(ONBOARDING_FLAG) !== "true";
-}
+import { postLoginPath } from "@/lib/onboarding";
 
 export default function LandingRoute() {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, userProfile, loading } = useAuth();
   const navigate = useNavigate();
   const onNav = createOverhaulNavigate(navigate);
 
   useEffect(() => {
     if (!loading && currentUser) {
-      if (shouldRedirectToOnboarding()) {
-        navigate("/onboarding", { replace: true });
-      } else {
-        navigate("/dashboard", { replace: true });
-      }
+      navigate(postLoginPath(userProfile), { replace: true });
     }
-  }, [currentUser, loading, navigate]);
+  }, [currentUser, userProfile, loading, navigate]);
 
   if (loading || currentUser) {
     return null;
@@ -34,7 +24,7 @@ export default function LandingRoute() {
     <div className="overhaul dark min-h-screen">
       <AuthLanding
         onNavigate={onNav}
-        onSuccess={() => navigate(shouldRedirectToOnboarding() ? "/onboarding" : "/dashboard")}
+        onSuccess={() => navigate(postLoginPath(userProfile))}
       />
     </div>
   );

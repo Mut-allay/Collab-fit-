@@ -2,9 +2,9 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, dev]
   pull_request:
-    branches: [main, develop]
+    branches: [main, dev]
 
 jobs:
   lint-and-typecheck:
@@ -92,13 +92,33 @@ jobs:
             packages/shared/dist
           key: ${{ runner.os }}-build-${{ github.sha }}
 
-  # TODO: Add test job when we set up testing
-  # test:
-  #   runs-on: ubuntu-latest
-  #   needs: build
-  #   steps:
-  #     - name: Run tests
-  #       run: pnpm exec turbo run test
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared package
+        run: pnpm --filter @fitspark/shared run build
+
+      - name: Web tests
+        run: pnpm --filter @fitspark/web run test:run
+
+      - name: API tests
+        run: pnpm --filter fitspark-api test
 
   deploy-preview:
     runs-on: ubuntu-latest

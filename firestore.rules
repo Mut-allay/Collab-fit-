@@ -1,6 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
     // Users can only access their own user document
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
@@ -33,20 +38,36 @@ service cloud.firestore {
         resource.data.userId == request.auth.uid;
     }
     
-    // Exercise library - read-only for authenticated users
+    // Exercise library - readable by any signed-in user; only admins write.
+    // Admin = Firebase Auth custom claim `admin: true`, granted with
+    // `node api/scripts/set-admin.js <email>` (Admin SDK).
     match /exercises/{exerciseId} {
       allow read: if request.auth != null;
-      // Only admins can write exercises (seeding complete)
-      allow write: if false; // TODO: Add admin role check later
+      allow write: if isAdmin();
     }
     
     // Teams - members can read, leader can write
     match /teams/{teamId} {
-      allow read: if request.auth != null && 
+      allow read: if request.auth != null &&
         request.auth.uid in resource.data.memberIds;
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && 
+      // A new team starts with only its creator, who leads it.
+      allow create: if request.auth != null &&
+        request.resource.data.leaderId == request.auth.uid &&
+        request.resource.data.memberIds == [request.auth.uid];
+      allow update, delete: if request.auth != null &&
         request.auth.uid == resource.data.leaderId;
+      // Any other member may remove themselves (leave) and change nothing else.
+      // Joining goes through the backend (POST /api/teams/join).
+      allow update: if request.auth != null &&
+        request.auth.uid in resource.data.memberIds &&
+        request.auth.uid != resource.data.leaderId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'updatedAt']) &&
+        request.resource.data.memberIds == resource.data.memberIds.removeAll([request.auth.uid]);
+    }
+
+    // Join-code lookup index; read and written only by the backend.
+    match /teamJoinCodes/{code} {
+      allow read, write: if false;
     }
     
     // Team invitations
@@ -59,20 +80,112 @@ service cloud.firestore {
         request.auth.uid == resource.data.invitedUserId;
     }
     
-    // Daily activity logs
-    // Note: the backend (Render/Admin SDK) bypasses these rules for writes.
+    // Daily activity logs - read-only for authenticated users.
+    // Steps/calories must come from a connected fitness source, never typed in by
+    // a user, so all writes come from the Render backend via the Admin SDK.
     match /dailyActivityLogs/{logId} {
       allow read: if request.auth != null;
-      // On create, resource is null — must check request.resource
-      allow create: if request.auth != null &&
-        request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null &&
-        request.auth.uid == resource.data.userId;
+      allow write: if false;
     }
 
     // Monthly leaderboards - read-only for all authenticated users.
     // All writes come from the Render backend via the Admin SDK (bypasses rules).
     match /monthlyLeaderboards/{leaderboardId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // ─── Trail map ────────────────────────────────────────────────────────────
+    // Anyone signed in can see trails and danger pins, add their own, delete
+    // their own, and add or remove only their own vote. Limits match
+    // apps/web/src/lib/mapService.ts.
+
+    function onlyToggles(field) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field]) && (
+        (!(request.auth.uid in resource.data[field]) &&
+          request.resource.data[field] == resource.data[field].concat([request.auth.uid])) ||
+        (request.auth.uid in resource.data[field] &&
+          request.resource.data[field] == resource.data[field].removeAll([request.auth.uid]))
+      );
+    }
+
+    function optionalText(data, field, max) {
+      return !(field in data) || (data[field] is string && data[field].size() <= max);
+    }
+
+    match /trails/{trailId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null &&
+        request.resource.data.keys().hasOnly(['name', 'notes', 'points', 'distanceMeters', 'safe',
+          'safeVoterIds', 'createdBy', 'creatorName', 'createdAt']) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60 &&
+        optionalText(request.resource.data, 'notes', 280) &&
+        request.resource.data.points is list &&
+        request.resource.data.points.size() >= 2 && request.resource.data.points.size() <= 200 &&
+        request.resource.data.distanceMeters is number &&
+        request.resource.data.distanceMeters >= 0 && request.resource.data.distanceMeters <= 200000 &&
+        request.resource.data.safe is bool &&
+        request.resource.data.safeVoterIds == [] &&
+        request.resource.data.creatorName is string && request.resource.data.creatorName.size() <= 80 &&
+        request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null && onlyToggles('safeVoterIds');
+      allow delete: if request.auth != null &&
+        (resource.data.createdBy == request.auth.uid || isAdmin());
+    }
+
+    match /hazards/{hazardId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null &&
+        request.resource.data.keys().hasOnly(['lat', 'lng', 'category', 'note', 'confirmIds',
+          'createdBy', 'creatorName', 'createdAt']) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.lat is number &&
+        request.resource.data.lat >= -90 && request.resource.data.lat <= 90 &&
+        request.resource.data.lng is number &&
+        request.resource.data.lng >= -180 && request.resource.data.lng <= 180 &&
+        request.resource.data.category in ['lighting', 'traffic', 'crime', 'surface', 'animals', 'other'] &&
+        optionalText(request.resource.data, 'note', 140) &&
+        request.resource.data.confirmIds == [] &&
+        request.resource.data.creatorName is string && request.resource.data.creatorName.size() <= 80 &&
+        request.resource.data.createdAt == request.time;
+      allow update: if request.auth != null && onlyToggles('confirmIds');
+      allow delete: if request.auth != null &&
+        (resource.data.createdBy == request.auth.uid || isAdmin());
+    }
+
+    // ─── Team battles ─────────────────────────────────────────────────────────
+    // Created, joined and scored by the backend (api/challenges.js). Members of
+    // a team taking part can read the battle.
+    match /challenges/{challengeId} {
+      allow read: if request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('teamId', '')
+          in resource.data.teamIds;
+      allow write: if false;
+    }
+    match /challengeJoinCodes/{code} {
+      allow read, write: if false;
+    }
+
+    // ─── Corporate hub ────────────────────────────────────────────────────────
+    // Companies are created, joined and scored by the backend
+    // (api/companies.js). Employees can read their company and its leaderboards.
+    match /companies/{companyId} {
+      allow read: if request.auth != null && request.auth.uid in resource.data.memberIds;
+      allow write: if false;
+
+      match /leaderboards/{monthId} {
+        allow read: if request.auth != null &&
+          request.auth.uid in get(/databases/$(database)/documents/companies/$(companyId)).data.memberIds;
+        allow write: if false;
+      }
+    }
+    match /companyJoinCodes/{code} {
+      allow read, write: if false;
+    }
+    // Companies ranked against each other (name, size and step totals only).
+    match /corporateLeaderboards/{monthId} {
       allow read: if request.auth != null;
       allow write: if false;
     }

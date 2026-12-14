@@ -6,6 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { TeamCard } from '@/components/teams/TeamCard';
 import { TeamMemberList } from '@/components/teams/TeamMemberList';
 import { TeamLeaderControls } from '@/components/teams/TeamLeaderControls';
+import { JoinTeamCard } from '@/components/teams/JoinTeamCard';
+import { TeamJoinCodeCard } from '@/components/teams/TeamJoinCodeCard';
 import { Users, Plus, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -18,24 +20,15 @@ export default function TeamsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-black text-white relative flex items-center justify-center">
-        {/* Background */}
-        <div className="fixed inset-0 z-0">
-          <img 
-            src="/hero-2.png"
-            alt="Fitness background"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-        </div>
+      <div className="overhaul dark min-h-screen bg-background text-on-surface relative flex items-center justify-center">
         <div className="relative z-10 w-full max-w-md">
-          <Card className="bg-black/50 backdrop-blur-sm border-cyan-500/30">
+          <Card className="bg-surface-container-low backdrop-blur-sm border-outline-variant/20">
             <CardHeader>
-              <CardTitle className="text-red-400 font-manrope">Error</CardTitle>
-              <CardDescription className="text-gray-300 font-manrope">{error}</CardDescription>
+              <CardTitle className="text-error font-body">Error</CardTitle>
+              <CardDescription className="text-on-surface-variant font-body">{error}</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button onClick={() => window.location.reload()} className="font-manrope">
+              <Button onClick={() => window.location.reload()} className="font-body">
                 Try Again
               </Button>
             </CardContent>
@@ -48,36 +41,28 @@ export default function TeamsPage() {
   // User is not in a team
   if (!team) {
     return (
-      <div className="min-h-screen bg-black text-white relative">
-        {/* Background */}
-        <div className="fixed inset-0 z-0">
-          <img 
-            src="/hero-2.png"
-            alt="Fitness background"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
-        </div>
+      <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
-        <div className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <div className="relative z-10 max-w-5xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
             <div className="text-center mb-8">
-              <Users className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <h1 className="text-3xl font-bold text-white mb-2 font-pacifico">
+              <Users className="h-16 w-16 text-on-surface-variant mx-auto mb-4" />
+              <h1 className="text-3xl font-bold text-on-surface mb-2 font-headline font-black uppercase tracking-tight">
                 Join a Team
               </h1>
-              <p className="text-gray-300 max-w-2xl mx-auto font-manrope">
+              <p className="text-on-surface-variant max-w-2xl mx-auto font-body">
                 Team up with friends and compete in monthly step and calorie challenges. 
-                Create your own team or join an existing one to start competing!
+                Create your own team, or join one with a code from its leader.
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-3 gap-6">
+              <JoinTeamCard />
+
               <Card className="hover:shadow-lg transition-shadow">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
@@ -124,17 +109,7 @@ export default function TeamsPage() {
 
   // User is in a team
   return (
-    <div className="min-h-screen bg-black text-white relative">
-      {/* Background */}
-      <div className="fixed inset-0 z-0">
-        <img 
-          src="/hero-2.png"
-          alt="Fitness background"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
-      </div>
+    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <motion.div
@@ -143,10 +118,10 @@ export default function TeamsPage() {
           transition={{ duration: 0.5 }}
         >
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2 font-pacifico">
+            <h1 className="text-3xl font-bold text-on-surface mb-2 font-headline font-black uppercase tracking-tight">
               My Team
             </h1>
-            <p className="text-gray-300 font-manrope">
+            <p className="text-on-surface-variant font-body">
               Manage your team and track your progress in the monthly competition.
             </p>
           </div>
@@ -158,6 +133,8 @@ export default function TeamsPage() {
             </div>
 
             <div className="space-y-6">
+              <TeamJoinCodeCard team={team} />
+
               <Card>
                 <CardHeader>
                   <CardTitle>Team Actions</CardTitle>

@@ -13,6 +13,7 @@ import { mapLeaderboardToRows } from "@/lib/leaderboardUi";
 import {
   initiateGoogleFitConnect,
   syncGoogleFitNow,
+  SyncError,
 } from "@/lib/googleFitService";
 
 const STEPS_GOAL = 10_000;
@@ -49,8 +50,11 @@ export function DashboardShell({
       await updateUserProfile({});
       await queryClient.invalidateQueries({ queryKey: ["dailyActivityLogs"] });
       toast.success("Sync complete!");
-    } catch {
-      toast.error("Sync failed. Check the Network tab and try again.");
+    } catch (err) {
+      if (err instanceof SyncError && err.reconnectRequired) {
+        await updateUserProfile({}).catch(() => {});
+      }
+      toast.error(err instanceof Error ? err.message : "Sync failed. Please try again.");
     } finally {
       setIsSyncingGoogleFit(false);
     }
@@ -95,6 +99,7 @@ export function DashboardShell({
       <Dashboard
         onNavigate={onNavigate}
         userAvatarUrl={avatar}
+        userName={userProfile?.displayName ?? currentUser?.displayName}
         todaySteps={summary.todaySteps}
         stepsGoal={STEPS_GOAL}
         todayCalories={summary.todayCalories}

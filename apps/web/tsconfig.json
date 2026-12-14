@@ -29,11 +29,7 @@
     }
   },
   "include": ["src"],
-  "exclude": [
-    "node_modules",
-    "src/overhaul/components",
-    "src/overhaul/vite.config.ts"
-  ],
+  "exclude": ["node_modules"],
   "references": [
     { "path": "../../packages/shared" }
   ]

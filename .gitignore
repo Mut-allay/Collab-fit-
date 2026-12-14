@@ -86,3 +86,13 @@ node_modules/
 docs/*.docx
 docs/private-notes.md
 .vercel
+
+# Firebase Auth exports contain password hashes — never commit
+auth-export*.json
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# Service account keys — never commit
+*service-account*.json
+*-firebase-adminsdk-*.json

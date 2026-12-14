@@ -104,7 +104,7 @@ export function TeamMemberList({ team, showActions = true }: TeamMemberListProps
                       {member.displayName || member.email}
                     </span>
                     {member.uid === team.leaderId && (
-                      <Crown className="h-4 w-4 text-yellow-500" />
+                      <Crown className="h-4 w-4 text-tertiary-container" />
                     )}
                     {member.uid === currentUser?.uid && (
                       <Badge variant="secondary" className="text-xs">

@@ -40,11 +40,25 @@ exports.UserSchema = zod_1.z.object({
     workoutDuration: zod_1.z.number().int().positive().optional(), // in minutes
     equipment: zod_1.z.array(zod_1.z.string()).optional(),
     injuries: zod_1.z.array(zod_1.z.string()).optional(),
+    dateOfBirth: zod_1.z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // YYYY-MM-DD
+    weeklyDistanceGoalKm: zod_1.z.number().int().min(1).max(500).optional(),
+    notificationPrefs: zod_1.z
+        .object({
+        dailyMotivation: zod_1.z.boolean(),
+        weeklySummary: zod_1.z.boolean(),
+        runReminders: zod_1.z.boolean(),
+    })
+        .optional(),
+    // Team/company code typed during onboarding (not yet redeemed automatically)
+    joinCode: zod_1.z.string().max(40).optional(),
     // Plan selection - THESE ARE THE MISSING FIELDS
     selectedPlanId: zod_1.z.string().optional(),
     planSelectedAt: zod_1.z.date().optional(),
     // Team competition features
     teamId: zod_1.z.string().optional(),
+    // Corporate hub (set by the backend; department also editable by the user)
+    companyId: zod_1.z.string().optional(),
+    department: zod_1.z.string().max(40).optional(),
     googleFitConnected: zod_1.z.boolean().default(false),
     googleFitLastSync: zod_1.z.date().optional(),
     // Metadata

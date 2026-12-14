@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Zap } from "lucide-react";
 import ProfileView from "@/components/overhaul/ProfileView";
+import ProfileDetailsCard from "@/components/overhaul/ProfileDetailsCard";
 import { createOverhaulNavigate } from "@/lib/overhaulNavigate";
 
 export default function ProfileRoute() {
@@ -32,8 +33,9 @@ export default function ProfileRoute() {
         </button>
       </header>
 
-      <main className="pt-28 px-6 max-w-lg mx-auto">
+      <main className="pt-28 px-6 max-w-lg mx-auto space-y-6">
         <ProfileView />
+        <ProfileDetailsCard />
       </main>
     </div>
   );

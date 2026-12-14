@@ -42,13 +42,13 @@ This guide helps you configure Firebase Authentication for the FitSpark staging 
 Check that `apps/web/.env.staging` has correct values:
 
 ```env
-VITE_FIREBASE_API_KEY=AIzaSyCEwPpL6Om4k5uvtgt2jWi--IcIEXq-ZPQ
-VITE_FIREBASE_AUTH_DOMAIN=fitspark-staging.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=fitspark-staging
-VITE_FIREBASE_STORAGE_BUCKET=fitspark-staging.firebasestorage.app
-VITE_FIREBASE_MESSAGING_SENDER_ID=781274816005
-VITE_FIREBASE_APP_ID=1:781274816005:web:081464c33a1afa416e466c
-VITE_FIREBASE_MEASUREMENT_ID=G-P9Y0SCVENL
+VITE_FIREBASE_API_KEY=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_AUTH_DOMAIN=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_PROJECT_ID=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_STORAGE_BUCKET=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_MESSAGING_SENDER_ID=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_APP_ID=<from Firebase Console → Project settings → Your apps>
+VITE_FIREBASE_MEASUREMENT_ID=<from Firebase Console → Project settings → Your apps>
 ```
 
 ### 4. **Test Authentication Flow**

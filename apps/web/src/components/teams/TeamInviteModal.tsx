@@ -77,7 +77,7 @@ export function TeamInviteModal({ isOpen, onClose }: TeamInviteModalProps) {
             </div>
 
             {error && (
-              <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+              <div className="rounded-md bg-error/10 p-3 text-sm text-error">
                 {error}
               </div>
             )}

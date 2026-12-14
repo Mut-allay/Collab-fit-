@@ -1,33 +1,16 @@
-const { initializeApp } = require("firebase/app");
-const {
-  getFirestore,
-  collection,
-  getDocs,
-  doc,
-  getDoc,
-} = require("firebase/firestore");
-
-// Firebase config (use staging project)
-const firebaseConfig = {
-  apiKey: "AIzaSyCEwPpL6Om4k5uvtgt2jWi--IcIEXq-ZPQ",
-  authDomain: "fitspark-staging.firebaseapp.com",
-  projectId: "fitspark-staging",
-  storageBucket: "fitspark-staging.firebasestorage.app",
-  messagingSenderId: "781274816005",
-  appId: "1:781274816005:web:081464c33a1afa416e466c",
-  measurementId: "G-P9Y0SCVENL",
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+/**
+ * Check that the seeded exercises and workout plans are present.
+ *
+ *   node scripts/verify-data.js [--production]
+ */
+const { db, projectId } = require("./admin");
 
 async function verifyExercises() {
   console.log("🏋️ Verifying exercises collection...");
 
   try {
-    const exercisesRef = collection(db, "exercises");
-    const snapshot = await getDocs(exercisesRef);
+    const exercisesRef = db.collection("exercises");
+    const snapshot = await exercisesRef.get();
 
     console.log(`📊 Found ${snapshot.size} exercises`);
 
@@ -67,8 +50,8 @@ async function verifyWorkoutPlans() {
   console.log("\n📋 Verifying workout plans collection...");
 
   try {
-    const plansRef = collection(db, "workoutPrograms");
-    const snapshot = await getDocs(plansRef);
+    const plansRef = db.collection("workoutPrograms");
+    const snapshot = await plansRef.get();
 
     console.log(`📊 Found ${snapshot.size} workout plans`);
 
@@ -109,10 +92,10 @@ async function verifySpecificData() {
 
   try {
     // Check a specific exercise
-    const pushUpRef = doc(db, "exercises", "push-up");
-    const pushUpDoc = await getDoc(pushUpRef);
+    const pushUpRef = db.collection("exercises").doc("push-up");
+    const pushUpDoc = await pushUpRef.get();
 
-    if (pushUpDoc.exists()) {
+    if (pushUpDoc.exists) {
       const data = pushUpDoc.data();
       console.log(`✅ Push-up exercise found: ${data.name}`);
       console.log(`   Instructions: ${data.instructions.length} steps`);
@@ -123,10 +106,10 @@ async function verifySpecificData() {
     }
 
     // Check a specific workout plan
-    const beginnerPlanRef = doc(db, "workoutPrograms", "beginner-bodyweight");
-    const beginnerPlanDoc = await getDoc(beginnerPlanRef);
+    const beginnerPlanRef = db.collection("workoutPrograms").doc("beginner-bodyweight");
+    const beginnerPlanDoc = await beginnerPlanRef.get();
 
-    if (beginnerPlanDoc.exists()) {
+    if (beginnerPlanDoc.exists) {
       const data = beginnerPlanDoc.data();
       console.log(`✅ Beginner bodyweight plan found: ${data.title}`);
       console.log(`   Phases: ${data.phases.length} workout days`);
@@ -160,7 +143,7 @@ async function runVerification() {
       console.log("✅ All data seeded correctly");
       console.log("✅ Firestore is ready for development");
       console.log(
-        "\n🌐 View in console: https://console.firebase.google.com/project/fitspark-staging/firestore"
+        `\n🌐 View in console: https://console.firebase.google.com/project/${projectId}/firestore`
       );
     } else {
       console.log("❌ VERIFICATION FAILED!");

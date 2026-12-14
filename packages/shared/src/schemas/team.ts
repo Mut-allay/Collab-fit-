@@ -13,6 +13,8 @@ export const TeamSchema = z.object({
     calories: z.number().min(0).default(0),
   }).default({ steps: 0, calories: 0 }),
   isActive: z.boolean().default(true),
+  /** Current join code (written by the backend; see api/teamCodes.js). */
+  joinCode: z.string().optional(),
 });
 
 export const TeamInvitationSchema = z.object({
@@ -32,9 +34,10 @@ export const DailyActivityLogSchema = z.object({
   date: z.string(), // YYYY-MM-DD format
   steps: z.number().min(0).default(0),
   calories: z.number().min(0).default(0),
-  /** Populated by Google Fit sync (meters per day). */
+  /** Populated by Google Health sync (meters per day). */
   distanceMeters: z.number().min(0).optional(),
-  source: z.enum(['google_fit', 'manual']).default('google_fit'),
+  /** Where the data was read from (google_fit = legacy logs). Manual entry is not allowed. */
+  source: z.enum(['google_health', 'google_fit']).default('google_health'),
   syncedAt: z.date(),
   lastUpdated: z.date(),
 });
@@ -74,12 +77,6 @@ export const CreateTeamInvitationSchema = z.object({
   invitedUserId: z.string(),
 });
 
-export const UpdateDailyActivitySchema = z.object({
-  date: z.string(),
-  steps: z.number().min(0),
-  calories: z.number().min(0),
-});
-
 // Export types
 export type Team = z.infer<typeof TeamSchema>;
 export type TeamInvitation = z.infer<typeof TeamInvitationSchema>;
@@ -89,4 +86,3 @@ export type TeamLeaderboardEntry = z.infer<typeof TeamLeaderboardEntrySchema>;
 export type MonthlyLeaderboard = z.infer<typeof MonthlyLeaderboardSchema>;
 export type CreateTeam = z.infer<typeof CreateTeamSchema>;
 export type CreateTeamInvitation = z.infer<typeof CreateTeamInvitationSchema>;
-export type UpdateDailyActivity = z.infer<typeof UpdateDailyActivitySchema>;

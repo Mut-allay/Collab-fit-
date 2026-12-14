@@ -9,6 +9,11 @@ export const loginSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
+/** Profile changes; a field set to null is removed from the profile. */
+export type ProfileUpdate = {
+  [K in keyof FitSparkUser]?: FitSparkUser[K] | null;
+};
+
 /**
  * Defines the shape of the data and functions provided by the AuthContext.
  * This is the "contract" that any component using `useAuth()` can expect.
@@ -24,7 +29,9 @@ export interface AuthContextType {
     displayName?: string
   ) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
+  /** Google sign-in/sign-up. Resolves false if the user cancelled. */
+  loginWithGoogle: () => Promise<boolean>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
-  updateUserProfile: (data: Partial<FitSparkUser>) => Promise<void>;
+  updateUserProfile: (data: ProfileUpdate) => Promise<void>;
 }

@@ -150,7 +150,7 @@ export default function Leaderboard({
         <div className="flex items-center gap-2">
           <Zap className="text-primary-fixed w-6 h-6 fill-primary-fixed" />
           <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed">
-            FIT&LIT
+            FIT &amp; LIT
           </h1>
         </div>
         <div className="flex items-center gap-4">

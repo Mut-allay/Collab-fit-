@@ -44,7 +44,7 @@ exports.CreateMetricSnapshotSchema = zod_1.z.object({
     notes: zod_1.z.string().max(500).optional(),
 });
 exports.WearableDataSchema = zod_1.z.object({
-    source: zod_1.z.enum(['apple_health', 'google_fit', 'whoop', 'fitbit', 'garmin', 'manual']),
+    source: zod_1.z.enum(['apple_health', 'google_fit', 'whoop', 'fitbit', 'garmin']),
     deviceId: zod_1.z.string().optional(),
     syncedAt: zod_1.z.date(),
     data: zod_1.z.record(zod_1.z.string(), zod_1.z.unknown()),
