@@ -49,7 +49,7 @@ export function TeamCard({ team, showActions = true }: TeamCardProps) {
         <div className="grid grid-cols-2 gap-4">
           <div className="text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
-              <Footprints className="h-4 w-4 text-blue-500" />
+              <Footprints className="h-4 w-4 text-primary" />
               <span className="text-sm font-medium text-muted-foreground">Steps</span>
             </div>
             <div className="text-2xl font-bold">
@@ -59,7 +59,7 @@ export function TeamCard({ team, showActions = true }: TeamCardProps) {
           
           <div className="text-center">
             <div className="flex items-center justify-center gap-2 mb-2">
-              <Flame className="h-4 w-4 text-orange-500" />
+              <Flame className="h-4 w-4 text-secondary-fixed" />
               <span className="text-sm font-medium text-muted-foreground">Calories</span>
             </div>
             <div className="text-2xl font-bold">
@@ -71,7 +71,7 @@ export function TeamCard({ team, showActions = true }: TeamCardProps) {
         {/* Team Info */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-sm">
-            <Crown className="h-4 w-4 text-yellow-500" />
+            <Crown className="h-4 w-4 text-tertiary-container" />
             <span className="text-muted-foreground">Leader:</span>
             <span className="font-medium">
               {isLeader ? 'You' : 'Team Leader'}

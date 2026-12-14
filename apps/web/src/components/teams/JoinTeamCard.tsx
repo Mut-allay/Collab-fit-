@@ -64,10 +64,10 @@ export function JoinTeamCard() {
             maxLength={9}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "join-code-error" : undefined}
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-lg font-mono tracking-[0.3em] uppercase placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            className="w-full rounded-xl border border-outline-variant/10 bg-surface-container px-4 py-3 text-lg font-mono tracking-[0.3em] text-on-surface uppercase placeholder:normal-case placeholder:tracking-normal placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary-container"
           />
           {error && (
-            <p id="join-code-error" role="alert" className="text-sm text-red-400">
+            <p id="join-code-error" role="alert" className="text-sm text-error">
               {error}
             </p>
           )}

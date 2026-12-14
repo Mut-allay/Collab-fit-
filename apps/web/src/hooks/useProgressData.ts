@@ -247,34 +247,34 @@ export function useProgressData() {
     if (score >= 90)
       return {
         level: "Elite",
-        color: "text-purple-600",
+        color: "text-tertiary-container",
         icon: Trophy,
         iconName: "Trophy",
       };
     if (score >= 80)
       return {
         level: "Excellent",
-        color: "text-green-600",
+        color: "text-primary-container",
         icon: Medal,
         iconName: "Medal",
       };
     if (score >= 70)
       return {
         level: "Good",
-        color: "text-blue-600",
+        color: "text-primary",
         icon: Medal,
         iconName: "Medal",
       };
     if (score >= 60)
       return {
         level: "Fair",
-        color: "text-yellow-600",
+        color: "text-secondary-fixed",
         icon: Medal,
         iconName: "Medal",
       };
     return {
       level: "Beginner",
-      color: "text-gray-600",
+      color: "text-on-surface-variant",
       icon: Sprout,
       iconName: "Sprout",
     };

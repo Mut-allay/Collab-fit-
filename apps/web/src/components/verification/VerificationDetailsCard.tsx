@@ -24,9 +24,9 @@ export function VerificationDetailsCard({ title, Icon, count, success, expected,
                 <div className="flex items-center gap-2 mb-4">
                     <strong>Count:</strong> {count}
                     {success ? (
-                        <span className="text-green-600 flex items-center gap-1 text-sm"><CheckCircle className="h-4 w-4" /> OK</span>
+                        <span className="text-primary-container flex items-center gap-1 text-sm"><CheckCircle className="h-4 w-4" /> OK</span>
                     ) : (
-                        <span className="text-red-600 flex items-center gap-1 text-sm"><XCircle className="h-4 w-4" /> {expected}</span>
+                        <span className="text-error flex items-center gap-1 text-sm"><XCircle className="h-4 w-4" /> {expected}</span>
                     )}
                 </div>
 

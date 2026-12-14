@@ -19,12 +19,7 @@ export default function InvitationsPage() {
   }
 
   return (
-    <div className="dark min-h-screen bg-black text-white relative">
-      {/* Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
-      </div>
+    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
       <div className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <motion.div
@@ -34,18 +29,18 @@ export default function InvitationsPage() {
         >
           <div className="mb-8">
             <div className="flex items-center gap-3 mb-2">
-              <Mail className="h-8 w-8 text-blue-600" />
-              <h1 className="text-3xl font-bold text-white font-pacifico">
+              <Mail className="h-8 w-8 text-primary" />
+              <h1 className="text-3xl font-bold text-on-surface font-headline font-black uppercase tracking-tight">
                 Team Invitations
               </h1>
             </div>
-            <p className="text-gray-300 font-manrope">
+            <p className="text-on-surface-variant font-body">
               Manage your pending team invitations.
             </p>
           </div>
 
           {error && (
-            <div className="rounded-md bg-red-50 p-4 text-red-700 mb-6">
+            <div className="rounded-md bg-error/10 p-4 text-error mb-6">
               {error}
             </div>
           )}
@@ -53,11 +48,11 @@ export default function InvitationsPage() {
           {invitations.length === 0 ? (
             <Card>
               <CardContent className="text-center py-12">
-                <Mail className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                <Mail className="h-16 w-16 text-on-surface-variant mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-on-surface mb-2">
                   No pending invitations
                 </h3>
-                <p className="text-gray-600 mb-6">
+                <p className="text-on-surface-variant mb-6">
                   You don't have any pending team invitations at the moment.
                 </p>
                 <Link to="/teams">
@@ -91,7 +86,7 @@ export default function InvitationsPage() {
                   
                   <CardContent>
                     <div className="space-y-4">
-                      <div className="text-sm text-gray-600">
+                      <div className="text-sm text-on-surface-variant">
                         <p>Invited by: {invitation.invitedByUserId}</p>
                         <p>Invited on: {invitation.createdAt.toLocaleDateString()}</p>
                         <p>Expires: {invitation.expiresAt.toLocaleDateString()}</p>

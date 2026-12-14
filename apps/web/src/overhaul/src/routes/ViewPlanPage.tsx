@@ -72,12 +72,7 @@ export default function ViewPlanPage() {
   }
 
   return (
-    <div className="dark min-h-screen bg-black text-white relative">
-      {/* Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
-      </div>
+    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
       <div className="relative z-10 container mx-auto p-6 max-w-4xl">
       {/* Header */}
@@ -100,7 +95,7 @@ export default function ViewPlanPage() {
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
-                <h1 className="text-3xl font-bold font-pacifico text-white">
+                <h1 className="text-3xl font-bold font-headline font-black uppercase tracking-tight text-on-surface">
                   {React.createElement(
                     GOAL_ICONS[plan.goal as keyof typeof GOAL_ICONS] || Zap
                   )}{" "}
@@ -113,7 +108,7 @@ export default function ViewPlanPage() {
                   {plan.difficulty}
                 </Badge>
               </div>
-              <p className="text-lg text-gray-300 font-manrope">
+              <p className="text-lg text-on-surface-variant font-body">
                 {plan.description}
               </p>
             </div>
@@ -262,7 +257,7 @@ export default function ViewPlanPage() {
         transition={{ duration: 0.5, delay: 0.3 }}
       >
         <Button
-          variant="spark"
+          variant="default"
           size="lg"
           onClick={handleSelectPlan}
           disabled={selectingPlan}

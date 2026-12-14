@@ -29,7 +29,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Calendar, TrendingUp, Dumbbell, BarChart3 } from "lucide-react";
-// import Navbar from "@/components/layout/navbar/Navbar";
 import { useWorkoutHistory } from "@/hooks/useWorkoutHistory";
 
 export default function WorkoutHistoryPage() {
@@ -80,12 +79,7 @@ export default function WorkoutHistoryPage() {
   }
 
   return (
-    <div className="dark min-h-screen bg-black text-white relative">
-      {/* Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
-      </div>
+    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-6">
         {/* Header and Time Filter */}
@@ -105,7 +99,7 @@ export default function WorkoutHistoryPage() {
           </div>
 
           {/* Time Period Selection */}
-          <div className="bg-white rounded-lg border p-4">
+          <div className="bg-surface-container rounded-lg border p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">
@@ -191,8 +185,8 @@ export default function WorkoutHistoryPage() {
             </div>
 
             {/* Current Selection Display */}
-            <div className="mt-4 p-3 bg-gray-50 rounded-md">
-              <p className="text-sm font-medium text-gray-700">
+            <div className="mt-4 p-3 bg-surface-container rounded-md">
+              <p className="text-sm font-medium text-on-surface-variant">
                 Currently viewing:{" "}
                 <span className="text-spark-600">
                   {getCurrentTimeRangeLabel()}
@@ -431,7 +425,7 @@ export default function WorkoutHistoryPage() {
                   workoutLogs.map((workout) => (
                     <div
                       key={workout.id}
-                      className="border rounded-lg p-4 hover:bg-gray-50 transition-colors cursor-pointer"
+                      className="border rounded-lg p-4 hover:bg-surface-container-highest transition-colors cursor-pointer"
                       onClick={() => setSelectedWorkout(workout)}
                     >
                       <div className="flex items-center justify-between">
@@ -478,11 +472,11 @@ export default function WorkoutHistoryPage() {
 
       {/* Workout Detail Modal */}
       {selectedWorkout && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-2 z-50">
+        <div className="fixed inset-0 bg-background bg-opacity-50 flex items-center justify-center p-2 z-50">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-lg w-full max-w-md mx-2 max-h-[90vh] overflow-y-auto"
+            className="bg-surface-container rounded-lg w-full max-w-md mx-2 max-h-[90vh] overflow-y-auto"
           >
             <div className="p-4">
               <div className="flex items-center justify-between mb-4">
@@ -565,7 +559,7 @@ export default function WorkoutHistoryPage() {
                             {exerciseSets.map((set, index) => (
                               <div
                                 key={index}
-                                className="flex justify-between items-center text-xs bg-gray-50 px-2 py-1 rounded"
+                                className="flex justify-between items-center text-xs bg-surface-container px-2 py-1 rounded"
                               >
                                 <span>Set {set.setNumber}</span>
                                 <span className="font-medium">

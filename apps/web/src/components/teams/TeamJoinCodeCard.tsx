@@ -56,8 +56,8 @@ export function TeamJoinCodeCard({ team }: { team: Team }) {
       </CardHeader>
       <CardContent className="space-y-3">
         {code && (
-          <div className="flex items-center justify-between gap-3 rounded-md border border-input px-4 py-3">
-            <span className="font-mono text-2xl font-bold tracking-[0.25em] select-all" aria-label="Team join code">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-container px-4 py-3">
+            <span className="font-mono text-2xl font-bold tracking-[0.25em] text-primary select-all" aria-label="Team join code">
               {formatJoinCode(code)}
             </span>
             <Button variant="outline" size="sm" onClick={handleCopy}>

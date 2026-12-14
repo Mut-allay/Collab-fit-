@@ -11,17 +11,13 @@ export default function DataVerificationRoute() {
   const { result, loading, error, runVerification } = useDataVerification();
 
   return (
-    <div className="dark min-h-screen bg-black text-white relative">
-      {/* Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-      </div>
+    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
       <div className="relative z-10 container mx-auto p-6 max-w-4xl">
       <VerificationHeader />
 
       <div className="mb-6 text-center">
-        <Button onClick={runVerification} disabled={loading} size="lg" className="font-manrope">
+        <Button onClick={runVerification} disabled={loading} size="lg" className="font-body">
           {loading ? "Verifying..." : "Run Verification"}
         </Button>
       </div>
@@ -29,16 +25,16 @@ export default function DataVerificationRoute() {
       {loading && <LoadingSpinner message="Checking Firestore data..." />}
 
       {error && (
-        <Card className="mb-6 border-red-500/30">
+        <Card className="mb-6 border-error/30">
           <CardHeader>
-            <CardTitle className="text-red-400 flex items-center gap-2 font-manrope">
+            <CardTitle className="text-error flex items-center gap-2 font-body">
               <XCircle className="h-5 w-5" />
               Verification Error
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-300 font-manrope">{error}</p>
-            <p className="text-sm text-gray-400 mt-2 font-manrope">
+            <p className="text-on-surface-variant font-body">{error}</p>
+            <p className="text-sm text-on-surface-variant mt-2 font-body">
               This could be due to Firestore permissions. Ensure you are logged in and your security rules allow reads to these public collections.
             </p>
           </CardContent>

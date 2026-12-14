@@ -11,11 +11,11 @@ export function VerificationResultCard({ result }: VerificationResultCardProps) 
     const { overall } = result;
 
     return (
-        <Card className={overall ? "border-green-500" : "border-destructive"}>
+        <Card className={overall ? "border-primary-container" : "border-destructive"}>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     {overall ? (
-                        <CheckCircle className="h-6 w-6 text-green-600" />
+                        <CheckCircle className="h-6 w-6 text-primary-container" />
                     ) : (
                         <XCircle className="h-6 w-6 text-destructive" />
                     )}

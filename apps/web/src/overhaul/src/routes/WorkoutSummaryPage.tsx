@@ -75,15 +75,10 @@ export default function WorkoutSummaryPage() {
   const volumeData = getVolumeData();
 
   return (
-    <div className="dark min-h-screen bg-black text-white relative">
-      {/* Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
-      </div>
+    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
       {/* Header */}
-      <div className="relative z-10 bg-black/40 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-20">
+      <div className="relative z-10 bg-surface-container-low backdrop-blur-sm border-b border-outline-variant/20 sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Button
@@ -156,7 +151,7 @@ export default function WorkoutSummaryPage() {
                 </div>
               </div>
 
-              <div className="mt-4 p-4 bg-white rounded-lg">
+              <div className="mt-4 p-4 bg-surface-container rounded-lg">
                 <p className="text-center text-lg font-medium">
                   {getPerformanceMessage(session.totalVolume, session.duration)}
                 </p>
@@ -218,7 +213,7 @@ export default function WorkoutSummaryPage() {
                   {exerciseStats.map((exercise, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                      className="flex items-center justify-between p-3 bg-surface-container rounded-lg"
                     >
                       <div className="flex-1">
                         <div className="font-medium">{exercise.name}</div>

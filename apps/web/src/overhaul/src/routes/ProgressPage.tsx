@@ -39,7 +39,6 @@ import {
   BarChart3,
   Trophy,
 } from "lucide-react";
-// import Navbar from "@/components/layout/navbar/Navbar";
 import { useProgressData } from "@/hooks/useProgressData";
 
 export default function ProgressPage() {
@@ -161,12 +160,7 @@ export default function ProgressPage() {
   }
 
   return (
-    <div className="dark min-h-screen bg-black text-white relative">
-      {/* Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
-      </div>
+    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 py-6">
         {!metrics ? (
@@ -188,7 +182,7 @@ export default function ProgressPage() {
                 </p>
               </div>
               {/* Time Period Selection */}
-              <div className="bg-white rounded-lg border p-4">
+              <div className="bg-surface-container rounded-lg border p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div>
                     <p className="text-sm text-muted-foreground">
@@ -283,8 +277,8 @@ export default function ProgressPage() {
                 </div>
 
                 {/* Current Selection Display */}
-                <div className="mt-4 p-3 bg-gray-50 rounded-md">
-                  <p className="text-sm font-medium text-gray-700">
+                <div className="mt-4 p-3 bg-surface-container rounded-md">
+                  <p className="text-sm font-medium text-on-surface-variant">
                     Currently viewing:{" "}
                     <span className="text-spark-600">
                       {getCurrentTimeRangeLabel()}
@@ -537,7 +531,7 @@ export default function ProgressPage() {
                   <CardContent>
                     <div className="text-center">
                       <div
-                        className={`text-3xl font-bold ${metrics.strengthGain >= 0 ? "text-green-600" : "text-red-600"}`}
+                        className={`text-3xl font-bold ${metrics.strengthGain >= 0 ? "text-primary-container" : "text-error"}`}
                       >
                         {metrics.strengthGain >= 0 ? "+" : ""}
                         {metrics.strengthGain}%
@@ -568,7 +562,7 @@ export default function ProgressPage() {
                   <CardContent>
                     <div className="text-center">
                       <div
-                        className={`text-3xl font-bold ${metrics.enduranceGain >= 0 ? "text-green-600" : "text-red-600"}`}
+                        className={`text-3xl font-bold ${metrics.enduranceGain >= 0 ? "text-primary-container" : "text-error"}`}
                       >
                         {metrics.enduranceGain >= 0 ? "+" : ""}
                         {metrics.enduranceGain}%

@@ -64,12 +64,7 @@ export default function CreateTeamPage() {
   }
 
   return (
-    <div className="dark min-h-screen bg-black text-white relative">
-      {/* Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
-      </div>
+    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
       <div className="relative z-10 max-w-2xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <motion.div
@@ -80,19 +75,19 @@ export default function CreateTeamPage() {
           <div className="mb-8">
             <Link 
               to="/teams" 
-              className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-4"
+              className="inline-flex items-center gap-2 text-sm text-on-surface-variant hover:text-on-surface mb-4"
             >
               <ArrowLeft className="h-4 w-4" />
               Back to Teams
             </Link>
             
             <div className="flex items-center gap-3 mb-2">
-              <Users className="h-8 w-8 text-blue-600" />
-              <h1 className="text-3xl font-bold text-white font-pacifico">
+              <Users className="h-8 w-8 text-primary" />
+              <h1 className="text-3xl font-bold text-on-surface font-headline font-black uppercase tracking-tight">
                 Create New Team
               </h1>
             </div>
-            <p className="text-gray-300 font-manrope">
+            <p className="text-on-surface-variant font-body">
               Start your own team and invite friends to compete in monthly challenges.
             </p>
           </div>
@@ -119,7 +114,7 @@ export default function CreateTeamPage() {
                     disabled={isLoading}
                     className="mt-1"
                   />
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-on-surface-variant mt-1">
                     {formData.name.length}/100 characters
                   </p>
                 </div>
@@ -136,13 +131,13 @@ export default function CreateTeamPage() {
                     className="mt-1"
                     rows={3}
                   />
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-on-surface-variant mt-1">
                     {formData.description.length}/500 characters
                   </p>
                 </div>
 
                 {(error || formError) && (
-                  <div className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+                  <div className="rounded-md bg-error/10 p-3 text-sm text-error">
                     {error || formError}
                   </div>
                 )}

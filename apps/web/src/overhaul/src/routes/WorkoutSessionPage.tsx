@@ -94,15 +94,10 @@ export default function WorkoutSessionPage() {
   }
 
   return (
-    <div className="dark min-h-screen bg-black text-white relative">
-      {/* Background */}
-      <div className="fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(6,182,212,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(6,182,212,0.1)_1px,transparent_1px)] bg-[size:50px_50px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_50%,black,transparent)]" />
-      </div>
+    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
 
       {/* Header */}
-      <div className="relative z-10 bg-black/40 backdrop-blur-sm border-b border-cyan-500/30 sticky top-0 z-20">
+      <div className="relative z-10 bg-surface-container-low backdrop-blur-sm border-b border-outline-variant/20 sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <AlertDialog open={showExitDialog} onOpenChange={setShowExitDialog}>
@@ -302,7 +297,7 @@ export default function WorkoutSessionPage() {
                 {setLogs.map((set, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between p-2 bg-gray-50 rounded"
+                    className="flex items-center justify-between p-2 bg-surface-container rounded"
                   >
                     <div>
                       <div className="font-medium">{set.exerciseName}</div>
@@ -374,7 +369,7 @@ export default function WorkoutSessionPage() {
                     %
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-surface-container-highest rounded-full h-2">
                   <div
                     className="bg-spark-600 h-2 rounded-full transition-all duration-300"
                     style={{
