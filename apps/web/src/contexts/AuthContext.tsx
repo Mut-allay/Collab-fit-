@@ -3,7 +3,7 @@ import { User } from "firebase/auth";
 import { toast } from "sonner";
 import * as AuthService from "@/lib/authService";
 import { useSessionManager } from "@/hooks/useSessionManager";
-import { AuthContextType } from "@/types/auth"; // <-- IMPORTED TYPE
+import type { AuthContextType, ProfileUpdate } from "@/types/auth";
 import type { User as FitSparkUser } from "@fitspark/shared";
 
 // Create the context
@@ -73,7 +73,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return AuthService.sendPasswordReset(email);
   }, []);
 
-  const updateUserProfile = useCallback(async (data: Partial<FitSparkUser>) => {
+  const updateUserProfile = useCallback(async (data: ProfileUpdate) => {
     if (!currentUser) throw new Error("No user logged in to update profile.");
     await AuthService.updateUserProfileData(currentUser.uid, data);
     // Refresh the profile in our state after updating

@@ -11,9 +11,10 @@ import {
   signInWithRedirect,
   getRedirectResult,
 } from "firebase/auth";
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp, deleteField } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import type { User as FitSparkUser, UserRole } from "@fitspark/shared";
+import type { ProfileUpdate } from "@/types/auth";
 
 /** Writes the Firestore profile for a brand-new account. */
 async function createUserDocument(user: User): Promise<void> {
@@ -202,16 +203,19 @@ export async function getUserProfile(
 }
 
 /**
- * Updates a user's profile data in Firestore.
+ * Updates a user's profile data in Firestore. A field set to null is removed.
  */
 export function updateUserProfileData(
   uid: string,
-  data: Partial<FitSparkUser>
+  data: ProfileUpdate
 ): Promise<void> {
   const userRef = doc(db, "users", uid);
+  const fields = Object.fromEntries(
+    Object.entries(data).map(([key, value]) => [key, value === null ? deleteField() : value])
+  );
   return setDoc(
     userRef,
-    { ...data, updatedAt: serverTimestamp() },
+    { ...fields, updatedAt: serverTimestamp() },
     { merge: true }
   );
 }

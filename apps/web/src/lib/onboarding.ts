@@ -33,14 +33,18 @@ const GENDER_MAP: Record<string, FitSparkUser["gender"]> = {
   "prefer-not": "prefer_not_to_say",
 };
 
+export const HEIGHT_CM = { min: 50, max: 272 };
+export const WEIGHT_KG = { min: 20, max: 400 };
+export const WEEKLY_KM = { min: 1, max: 500 };
+
 /** Parses a typed number and keeps it only if it falls in [min, max]. */
-function numberInRange(value: unknown, min: number, max: number): number | undefined {
+export function numberInRange(value: unknown, min: number, max: number): number | undefined {
   if (value === undefined || value === null || value === "") return undefined;
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) && n >= min && n <= max ? n : undefined;
 }
 
-function validBirthDate(value: string | undefined, today = new Date()): string | undefined {
+export function validBirthDate(value: string | undefined, today = new Date()): string | undefined {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
   const dob = new Date(`${value}T00:00:00Z`);
   if (Number.isNaN(dob.getTime())) return undefined;
@@ -65,16 +69,16 @@ export function onboardingToProfile(
   const dob = validBirthDate(m.dateOfBirth, today);
   if (dob) out.dateOfBirth = dob;
 
-  const height = numberInRange(m.height, 50, 272); // cm
+  const height = numberInRange(m.height, HEIGHT_CM.min, HEIGHT_CM.max);
   if (height !== undefined) out.height = height;
 
-  const weight = numberInRange(m.weight, 20, 400); // kg
+  const weight = numberInRange(m.weight, WEIGHT_KG.min, WEIGHT_KG.max);
   if (weight !== undefined) out.weight = weight;
 
   if (m.fitnessLevel) out.fitnessExperience = m.fitnessLevel;
 
   // The slider shows 20 km until it is moved, so save what the user saw.
-  out.weeklyDistanceGoalKm = Math.round(numberInRange(m.weeklyGoal, 1, 500) ?? 20);
+  out.weeklyDistanceGoalKm = Math.round(numberInRange(m.weeklyGoal, WEEKLY_KM.min, WEEKLY_KM.max) ?? 20);
 
   out.notificationPrefs = {
     dailyMotivation: Boolean(m.dailyMotivation),
