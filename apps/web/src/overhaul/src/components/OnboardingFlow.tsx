@@ -11,6 +11,7 @@ import OnboardingSuccess from "./OnboardingSuccess";
 import type { OnboardingMetrics } from "@/overhaul/src/types";
 import { toast } from "sonner";
 import { markOnboardingCompleteLocally, onboardingToProfile } from "@/lib/onboarding";
+import { formatJoinCode, joinTeamWithCode, normalizeJoinCode } from "@/lib/teamCodeService";
 
 export default function OnboardingFlow() {
   const { step, metrics, updateMetrics, setStep, reset } = useOnboardingStore();
@@ -45,6 +46,21 @@ export default function OnboardingFlow() {
     }
     markOnboardingCompleteLocally();
     setStep(5);
+    void redeemJoinCode(metrics.joinCode);
+  };
+
+  // Joins the team for a code typed in step 2. If it fails, the code stays on
+  // the profile and is prefilled on the Teams page.
+  const redeemJoinCode = async (raw: string | undefined) => {
+    const code = raw ? normalizeJoinCode(raw) : null;
+    if (!currentUser || !code) return;
+    try {
+      const { teamName } = await joinTeamWithCode(await currentUser.getIdToken(), code);
+      toast.success(`You've joined ${teamName}!`);
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "Something went wrong.";
+      toast.error(`Couldn't join with code ${formatJoinCode(code)}: ${reason} You can try again on the Teams page.`);
+    }
   };
 
   const handleBack = () => {

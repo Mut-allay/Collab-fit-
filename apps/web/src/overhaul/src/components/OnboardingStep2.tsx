@@ -86,7 +86,7 @@ export default function OnboardingStep2({
               </label>
               <input
                 type="text"
-                placeholder="e.g., ACME-2026"
+                placeholder="e.g., ABC-234"
                 value={metrics.joinCode || ""}
                 onChange={(e) => onUpdateMetrics({ joinCode: e.target.value })}
                 className="w-full bg-surface-container p-4 rounded-xl border border-outline-variant/10 focus:ring-1 focus:ring-primary-dim outline-none transition-all"

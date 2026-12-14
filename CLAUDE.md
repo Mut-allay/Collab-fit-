@@ -83,7 +83,7 @@ api/               Express server on Render: Google Health OAuth + sync, leaderb
   - Standalone (no shell) — `/workout/:planId/:phaseId`, `/workout-summary/:planId/:phaseId`
 - **Demo screens**: Social, Map, Workouts catalogue, Corporate, Challenges and Active Workout still use hard-coded data. They are only routed/linked when `VITE_SHOW_DEMO_SCREENS=true` (`lib/features.ts`). Wire them to Firestore before turning the flag on in production.
 - **Auth**: `contexts/AuthContext.tsx` manages `currentUser` + `userProfile`. All Firebase auth calls go through `lib/authService.ts`. Sign-in is email/password or Google (`signInWithGoogle`: popup, redirect fallback when popups are blocked; creates `users/{uid}` on first sign-in). The Google provider must be enabled in Firebase Console → Authentication, and each hosting domain listed under Authorized domains.
-- **Onboarding**: `lib/onboarding.ts` — done when `users/{uid}.onboardingCompleted` is true (or the older per-browser localStorage flag is set). On finish, `onboardingToProfile()` maps the answers onto `users/{uid}` (gender, `dateOfBirth`, height cm, weight kg, `fitnessExperience`, `weeklyDistanceGoalKm`, `notificationPrefs`, `joinCode`); invalid or skipped answers are left out. The Profile page's "Your details" card (`components/overhaul/ProfileDetailsCard.tsx`, form logic in `lib/profileDetails.ts`) shows and edits them; in `updateUserProfile`, a field set to `null` is deleted.
+- **Onboarding**: `lib/onboarding.ts` — done when `users/{uid}.onboardingCompleted` is true (or the older per-browser localStorage flag is set). On finish, `onboardingToProfile()` maps the answers onto `users/{uid}` (gender, `dateOfBirth`, height cm, weight kg, `fitnessExperience`, `weeklyDistanceGoalKm`, `notificationPrefs`, `joinCode` — redeemed on finish, cleared by the backend once used); invalid or skipped answers are left out. The Profile page's "Your details" card (`components/overhaul/ProfileDetailsCard.tsx`, form logic in `lib/profileDetails.ts`) shows and edits them; in `updateUserProfile`, a field set to `null` is deleted.
 - **State**: TanStack Query for server state. React Context for auth.
 - **Path alias**: `@/` maps to `apps/web/src/`.
 - **Build**: `vite.config.ts` splits Firebase, React and Framer Motion into separate vendor chunks. Vitest supplies placeholder `VITE_FIREBASE_*` values, so tests need no `.env`.
@@ -94,7 +94,8 @@ api/               Express server on Render: Google Health OAuth + sync, leaderb
 | Collection                         | Purpose                                                                  |
 | ---------------------------------- | ------------------------------------------------------------------------ |
 | `users/{userId}`                   | User profile, fitness goals, Google Health connection state             |
-| `teams/{teamId}`                   | Team membership (memberIds, leaderId), `currentMonthTotal` cache         |
+| `teams/{teamId}`                   | Team membership (memberIds, leaderId), `currentMonthTotal` cache, `joinCode` |
+| `teamJoinCodes/{CODE}`             | Join-code → `teamId` lookup; backend-only (no client read/write)          |
 | `dailyActivityLogs/{logId}`        | Per-user daily steps + calories (`userId`, `date: YYYY-MM-DD`, `source`) |
 | `monthlyLeaderboards/{YYYY-Month}` | Pre-aggregated team rankings; written by cron, read-only from frontend   |
 | `workoutLogs/`                     | Individual workout session logs (indexed by userId + startTime)          |
@@ -117,7 +118,7 @@ The leaderboard is **pre-computed, not query-time calculated**:
 
 - Users: read/write own document only
 - `exercises`: read for signed-in users; write only with the `admin` custom claim (`isAdmin()`)
-- Teams: members can read; leader can update
+- Teams: members can read; leader can update; a non-leader member may only remove themselves (leave); create only with yourself as sole member + leader. Joining goes through the backend.
 - `dailyActivityLogs`: authenticated users can read all; no client writes (backend only)
 - `monthlyLeaderboards`: read-only for authenticated users (backend writes only)
 - `workoutPrograms`: public programs readable by all authenticated users
@@ -149,6 +150,11 @@ No Firebase Functions are used (Spark plan). All background work runs on the Ren
 **Leaderboard aggregation:**
 
 - `POST /api/update-leaderboards` — called by **cron-job.org** daily at 00:05 UTC with `API_SECRET_KEY`
+
+**Team join codes** (`api/teamCodes.js`, tests in `teamCodes.test.js`):
+
+- `POST /api/teams/:teamId/join-code` — Firebase ID token; leader creates/replaces the code (old code stops working). Codes are 6 chars from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, shown as `ABC-234`.
+- `POST /api/teams/join` `{ code }` — Firebase ID token; adds the caller to the team in a transaction (rejects if already in another team, team full at 50, or code unknown). Rate-limited to 10 tries / 10 min per user. Frontend: `lib/teamCodeService.ts`, `components/teams/JoinTeamCard.tsx`, `TeamJoinCodeCard.tsx`; a code typed in onboarding is redeemed on finish.
 
 **Keep-alive:**
 

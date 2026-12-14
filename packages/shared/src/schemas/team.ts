@@ -13,6 +13,8 @@ export const TeamSchema = z.object({
     calories: z.number().min(0).default(0),
   }).default({ steps: 0, calories: 0 }),
   isActive: z.boolean().default(true),
+  /** Current join code (written by the backend; see api/teamCodes.js). */
+  joinCode: z.string().optional(),
 });
 
 export const TeamInvitationSchema = z.object({

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { initializeApp } from 'firebase-admin/app';
 import { getAdminCredential } from './adminCredential.js';
+import { RateLimiter, TeamCodeError, createJoinCode, joinTeamWithCode } from './teamCodes.js';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { google } from 'googleapis';
@@ -558,6 +559,42 @@ async function calculateTeamStats(team, month, year) {
     members: memberStats,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Team join codes (see teamCodes.js)
+// ---------------------------------------------------------------------------
+
+// 10 join attempts per user per 10 minutes stops anyone guessing codes.
+const joinLimiter = new RateLimiter(10, 10 * 60 * 1000);
+
+function sendTeamCodeError(res, err, label) {
+  if (err instanceof TeamCodeError) return res.status(err.status).json({ error: err.message });
+  console.error(`${label}:`, err);
+  return res.status(500).json({ error: 'Something went wrong. Try again.' });
+}
+
+/** Join the team that owns a code. Body: { code } */
+app.post('/api/teams/join', verifyFirebaseToken, async (req, res) => {
+  if (!joinLimiter.hit(req.uid)) {
+    return res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' });
+  }
+  try {
+    const result = await joinTeamWithCode(db, FieldValue, req.uid, req.body?.code);
+    res.json(result);
+  } catch (err) {
+    sendTeamCodeError(res, err, 'Team join error');
+  }
+});
+
+/** Create or replace a team's join code (leader only). */
+app.post('/api/teams/:teamId/join-code', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await createJoinCode(db, FieldValue, req.uid, req.params.teamId);
+    res.json(result);
+  } catch (err) {
+    sendTeamCodeError(res, err, 'Join code error');
+  }
+});
 
 // ---------------------------------------------------------------------------
 app.listen(PORT, () => {

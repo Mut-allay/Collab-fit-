@@ -12,7 +12,6 @@ describe("profile details form", () => {
       weight: 61.5,
       fitnessExperience: "advanced" as const,
       weeklyDistanceGoalKm: 40,
-      joinCode: "ACME-2026",
       notificationPrefs: { dailyMotivation: true, weeklySummary: false, runReminders: true },
     };
     const { update, errors } = validateProfileForm(formFromProfile(profile), today);
@@ -30,7 +29,6 @@ describe("profile details form", () => {
       weight: null,
       fitnessExperience: null,
       weeklyDistanceGoalKm: null,
-      joinCode: null,
     });
   });
 
@@ -40,11 +38,6 @@ describe("profile details form", () => {
     expect(Object.keys(errors).sort()).toEqual(["dateOfBirth", "height", "weeklyDistanceGoalKm", "weight"]);
     expect(update).not.toHaveProperty("height");
     expect(update).not.toHaveProperty("dateOfBirth");
-  });
-
-  it("normalises the join code", () => {
-    const { update } = validateProfileForm({ ...formFromProfile({}), joinCode: " team-7 " }, today);
-    expect(update.joinCode).toBe("TEAM-7");
   });
 
   it("works out age from the birth date", () => {

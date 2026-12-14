@@ -48,11 +48,26 @@ service cloud.firestore {
     
     // Teams - members can read, leader can write
     match /teams/{teamId} {
-      allow read: if request.auth != null && 
+      allow read: if request.auth != null &&
         request.auth.uid in resource.data.memberIds;
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && 
+      // A new team starts with only its creator, who leads it.
+      allow create: if request.auth != null &&
+        request.resource.data.leaderId == request.auth.uid &&
+        request.resource.data.memberIds == [request.auth.uid];
+      allow update, delete: if request.auth != null &&
         request.auth.uid == resource.data.leaderId;
+      // Any other member may remove themselves (leave) and change nothing else.
+      // Joining goes through the backend (POST /api/teams/join).
+      allow update: if request.auth != null &&
+        request.auth.uid in resource.data.memberIds &&
+        request.auth.uid != resource.data.leaderId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'updatedAt']) &&
+        request.resource.data.memberIds == resource.data.memberIds.removeAll([request.auth.uid]);
+    }
+
+    // Join-code lookup index; read and written only by the backend.
+    match /teamJoinCodes/{code} {
+      allow read, write: if false;
     }
     
     // Team invitations

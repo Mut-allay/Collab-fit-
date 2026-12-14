@@ -11,14 +11,9 @@ export default function DataVerificationRoute() {
   const { result, loading, error, runVerification } = useDataVerification();
 
   return (
-    <div className="min-h-screen bg-black text-white relative">
+    <div className="dark min-h-screen bg-black text-white relative">
       {/* Background */}
       <div className="fixed inset-0 z-0">
-        <img 
-          src="/hero-2.png"
-          alt="Fitness background"
-          className="w-full h-full object-cover"
-        />
         <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/80 to-black/70" />
       </div>
 

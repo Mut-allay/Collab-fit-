@@ -33,7 +33,6 @@ export type ProfileForm = {
   weight: string;
   fitnessExperience: Experience | "";
   weeklyDistanceGoalKm: string;
-  joinCode: string;
   notificationPrefs: Prefs;
 };
 
@@ -49,7 +48,6 @@ export function formFromProfile(p: Partial<FitSparkUser> | null | undefined): Pr
     weight: str(p?.weight),
     fitnessExperience: p?.fitnessExperience ?? "",
     weeklyDistanceGoalKm: str(p?.weeklyDistanceGoalKm),
-    joinCode: p?.joinCode ?? "",
     notificationPrefs: {
       dailyMotivation: Boolean(p?.notificationPrefs?.dailyMotivation),
       weeklySummary: Boolean(p?.notificationPrefs?.weeklySummary),
@@ -103,10 +101,6 @@ export function validateProfileForm(
     `Weekly goal must be between ${WEEKLY_KM.min} and ${WEEKLY_KM.max} km.`,
     true
   );
-
-  const code = f.joinCode.trim().toUpperCase();
-  if (code.length > 40) errors.joinCode = "Join codes are at most 40 characters.";
-  else update.joinCode = code || null;
 
   return { update, errors };
 }

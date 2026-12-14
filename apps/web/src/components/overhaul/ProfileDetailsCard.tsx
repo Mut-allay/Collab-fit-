@@ -73,7 +73,6 @@ export default function ProfileDetailsCard() {
     ["Fitness level", saved.fitnessExperience ? EXPERIENCE_LABELS[saved.fitnessExperience] : null],
     ["Weekly running goal", saved.weeklyDistanceGoalKm ? `${saved.weeklyDistanceGoalKm} km` : null],
     ["Notifications", enabledNotifications.length ? enabledNotifications.join(", ") : "None"],
-    ["Join code", saved.joinCode || null],
   ];
 
   const fieldError = (key: keyof ProfileForm) =>
@@ -217,20 +216,6 @@ export default function ProfileDetailsCard() {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="pd-code" className={labelCls}>Join code</label>
-            <input
-              id="pd-code"
-              type="text"
-              value={form.joinCode}
-              onChange={(e) => set("joinCode", e.target.value)}
-              placeholder="e.g., ACME-2026"
-              className={`${inputCls} uppercase placeholder:normal-case`}
-              aria-invalid={Boolean(errors.joinCode)}
-              aria-describedby={errors.joinCode ? "joinCode-error" : undefined}
-            />
-            {fieldError("joinCode")}
-          </div>
 
           <fieldset className="space-y-2">
             <legend className={labelCls}>Notifications</legend>
