@@ -6,14 +6,12 @@ export type ScreenState =
   | "signup"
   | "onboarding"
   | "dashboard"
-  | "workouts"
-  | "plans"
   | "leaderboard"
   | "map"
   | "corporate"
   | "challenges"
   | "social"
-  | "active-workout"
+  | "teams"
   | "profile";
 
 export type FitnessGoal = "lose-weight" | "build-muscle" | "general-fitness" | "social-competition";

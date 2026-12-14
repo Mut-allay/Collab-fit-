@@ -117,7 +117,7 @@ export default function OnboardingStep2({
       {/* Decorative Floating Quote */}
       <div className="mt-20 border-l-2 border-primary-container/20 pl-6 py-2">
         <p className="text-on-surface-variant italic font-body text-sm">
-          "The only bad workout is the one that didn't happen."
+          "The only bad run is the one that didn't happen."
         </p>
         <p className="text-primary-dim font-headline font-bold text-xs uppercase tracking-widest mt-2">
           Community Pulse

@@ -5,6 +5,15 @@ import dotenv from 'dotenv';
 import { initializeApp } from 'firebase-admin/app';
 import { getAdminCredential } from './adminCredential.js';
 import { RateLimiter, TeamCodeError, createJoinCode, joinTeamWithCode } from './teamCodes.js';
+import { ChallengeError, createChallenge, joinChallengeWithCode, refreshChallenges } from './challenges.js';
+import {
+  CompanyError,
+  createCompany,
+  joinCompanyWithCode,
+  leaveCompany,
+  refreshCompanyLeaderboards,
+  regenerateCompanyCode,
+} from './companies.js';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { google } from 'googleapis';
@@ -354,6 +363,9 @@ app.post('/api/sync-google-fit', verifyApiKey, async (req, res) => {
       }
     }
 
+    // Fresh activity → rescore battles and company boards (after replying,
+    // so cron-job.org doesn't time out).
+    res.on('finish', () => scheduleCompetitionRefresh(0));
     res.json({
       message: 'Bulk sync complete',
       syncedUsers: results.filter(r => r.status === 'success').length,
@@ -375,7 +387,10 @@ app.post('/api/update-leaderboards', verifyApiKey, async (req, res) => {
     const month = now.toLocaleString('default', { month: 'long' });
     const year = now.getFullYear();
     const result = await performLeaderboardUpdate(month, year);
-    res.json(result);
+    const today = now.toISOString().slice(0, 10);
+    const challenges = await refreshChallenges(db, FieldValue, today);
+    const companies = await refreshCompanyLeaderboards(db, FieldValue, now);
+    res.json({ ...result, ...challenges, ...companies });
   } catch (err) {
     console.error('Leaderboard update error:', err);
     res.status(500).json({ error: 'Internal server error' });
@@ -593,6 +608,108 @@ app.post('/api/teams/:teamId/join-code', verifyFirebaseToken, async (req, res) =
     res.json(result);
   } catch (err) {
     sendTeamCodeError(res, err, 'Join code error');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Team battles (see challenges.js) and corporate hub (see companies.js)
+// ---------------------------------------------------------------------------
+
+const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+/** Rescore battles and company boards soon, coalescing bursts of calls. */
+let refreshTimer = null;
+function scheduleCompetitionRefresh(delayMs = 30_000) {
+  if (refreshTimer) return;
+  refreshTimer = setTimeout(async () => {
+    refreshTimer = null;
+    try {
+      await refreshChallenges(db, FieldValue, todayUtc());
+      await refreshCompanyLeaderboards(db, FieldValue, new Date());
+    } catch (err) {
+      console.error('Competition refresh failed:', err);
+    }
+  }, delayMs);
+}
+
+function sendKnownError(res, err, label) {
+  if (err instanceof ChallengeError || err instanceof CompanyError || err instanceof TeamCodeError) {
+    return res.status(err.status).json({ error: err.message });
+  }
+  console.error(`${label}:`, err);
+  return res.status(500).json({ error: 'Something went wrong. Try again.' });
+}
+
+function limited(req, res) {
+  if (joinLimiter.hit(req.uid)) return false;
+  res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' });
+  return true;
+}
+
+/** Start a battle for the caller's team. Body: { name, metric, startDate, endDate } */
+app.post('/api/challenges', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await createChallenge(db, FieldValue, req.uid, req.body, todayUtc());
+    scheduleCompetitionRefresh(5_000);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Create challenge error');
+  }
+});
+
+/** Bring the caller's team into a battle. Body: { code } */
+app.post('/api/challenges/join', verifyFirebaseToken, async (req, res) => {
+  if (limited(req, res)) return;
+  try {
+    const result = await joinChallengeWithCode(db, FieldValue, req.uid, req.body?.code, todayUtc());
+    scheduleCompetitionRefresh(5_000);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Join challenge error');
+  }
+});
+
+/** Set up a company with the caller as admin. Body: { name, department? } */
+app.post('/api/companies', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await createCompany(db, FieldValue, req.uid, req.body);
+    scheduleCompetitionRefresh(5_000);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Create company error');
+  }
+});
+
+/** Join a company. Body: { code, department? } */
+app.post('/api/companies/join', verifyFirebaseToken, async (req, res) => {
+  if (limited(req, res)) return;
+  try {
+    const result = await joinCompanyWithCode(db, FieldValue, req.uid, req.body?.code, req.body?.department);
+    scheduleCompetitionRefresh(5_000);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Join company error');
+  }
+});
+
+/** Leave the caller's company. */
+app.post('/api/companies/leave', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await leaveCompany(db, FieldValue, req.uid);
+    scheduleCompetitionRefresh();
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Leave company error');
+  }
+});
+
+/** Replace the company code (admins only). */
+app.post('/api/companies/:companyId/join-code', verifyFirebaseToken, async (req, res) => {
+  try {
+    const result = await regenerateCompanyCode(db, FieldValue, req.uid, req.params.companyId);
+    res.json(result);
+  } catch (err) {
+    sendKnownError(res, err, 'Company code error');
   }
 });
 

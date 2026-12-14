@@ -1,11 +1,10 @@
 import { motion } from "framer-motion";
-import { SHOW_DEMO_SCREENS } from "@/lib/features";
 import {
   Zap,
-  Bell,
   Trophy,
-  Clock,
   Briefcase,
+  Swords,
+  MapPin,
   Loader2,
   Link2,
   RefreshCw,
@@ -19,6 +18,7 @@ import { ActivityRingGroup } from "@/overhaul/src/components/ui/ActivityRing";
 interface DashboardProps {
   onNavigate: (screen: ScreenState) => void;
   userAvatarUrl?: string | null;
+  userName?: string | null;
   todaySteps?: number;
   stepsGoal?: number;
   todayCalories?: number;
@@ -38,23 +38,22 @@ interface DashboardProps {
   teamLeaderboardPoints?: string | null;
 }
 
-const DEFAULT_WEEKLY = [40, 65, 90, 55, 75, 30, 45];
-const DEFAULT_AVATAR =
-  "https://images.unsplash.com/photo-1548690312-e3b507d17a12?q=80&w=2574&auto=format&fit=crop";
+const DEFAULT_WEEKLY = [0, 0, 0, 0, 0, 0, 0];
 
 export default function Dashboard({
   onNavigate,
   userAvatarUrl,
-  todaySteps = 8421,
+  userName,
+  todaySteps = 0,
   stepsGoal = 10_000,
-  todayCalories = 450,
+  todayCalories = 0,
   caloriesGoal = 600,
   todayDistanceMeters = 0,
   distanceGoalMeters = 8000,
   weeklyBarPercentages,
   weeklyStepCounts,
   weeklyDistanceMeters,
-  highlightDayIndex = 2,
+  highlightDayIndex = 6,
   googleFitConnected = false,
   onConnectGoogleFit,
   onSyncGoogleFit,
@@ -73,6 +72,12 @@ export default function Dashboard({
   );
   const distKm = todayDistanceMeters / 1000;
   const distGoalKm = distanceGoalMeters / 1000;
+  const initials = (userName ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
 
   return (
     <div className="min-h-screen bg-background text-on-surface font-body pb-32 selection:bg-primary-container selection:text-on-primary-container">
@@ -84,18 +89,18 @@ export default function Dashboard({
             FIT &amp; LIT
           </h1>
         </div>
-        <div className="flex items-center gap-4">
-          <button className="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container">
-            <Bell className="w-5 h-5" />
-          </button>
-          <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container">
-            <img 
-              className="w-full h-full object-cover" 
-              src={userAvatarUrl || DEFAULT_AVATAR}
-              alt="Profile"
-            />
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate("profile")}
+          aria-label="Your profile"
+          className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container bg-surface-container-highest flex items-center justify-center"
+        >
+          {userAvatarUrl ? (
+            <img className="w-full h-full object-cover" src={userAvatarUrl} alt="" />
+          ) : (
+            <span className="font-headline font-black text-sm text-primary">{initials || "ME"}</span>
+          )}
+        </button>
       </header>
 
       <main className="pt-28 px-6 max-w-5xl mx-auto space-y-12">
@@ -159,39 +164,48 @@ export default function Dashboard({
 
         {/* Main Grid Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Featured Workout */}
-          <div className="md:col-span-2 relative h-full min-h-[400px] rounded-3xl overflow-hidden shadow-2xl group border border-outline-variant/10">
-            <img 
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
-              src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070&auto=format&fit=crop"
-              alt="Workout"
+          {/* Compete */}
+          <div className="md:col-span-2 relative h-full min-h-[360px] rounded-3xl overflow-hidden shadow-2xl border border-outline-variant/10 bg-surface-container-low">
+            <div className="absolute -top-24 -right-24 w-80 h-80 bg-primary-container/15 rounded-full blur-[100px]" />
+            <div
+              className="absolute inset-0 opacity-20 pointer-events-none"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 2px 2px, rgba(202, 253, 0, 0.15) 1px, transparent 0)",
+                backgroundSize: "24px 24px",
+              }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
-            <div className="absolute bottom-0 p-8 w-full space-y-4">
-              <span className="inline-block bg-error text-on-error font-label text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
-                {SHOW_DEMO_SCREENS ? "Upcoming Session" : "Train today"}
+            <div className="absolute -bottom-8 -right-4 font-headline text-[110px] font-black italic text-on-surface-variant/5 select-none pointer-events-none">
+              STEPS
+            </div>
+            <div className="relative p-8 h-full flex flex-col justify-end space-y-4">
+              <span className="inline-block self-start bg-error text-on-error font-label text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
+                Every step counts
               </span>
               <h2 className="font-headline text-5xl font-black italic uppercase leading-[0.9]">
-                {SHOW_DEMO_SCREENS ? "Full Body HIIT" : "Pick a workout plan"}
+                Out-walk <br />
+                <span className="text-primary-fixed">your rivals.</span>
               </h2>
-              {SHOW_DEMO_SCREENS && (
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-1 text-on-surface-variant font-label text-xs uppercase tracking-widest">
-                  <Clock className="w-4 h-4" />
-                  45 min
-                </div>
-                <div className="flex items-center gap-1 text-on-surface-variant font-label text-xs uppercase tracking-widest">
-                  <Zap className="w-4 h-4" />
-                  Hard
-                </div>
+              <p className="text-on-surface-variant text-sm max-w-md">
+                Your steps sync from your phone or watch. Take your team into a battle, or find a
+                safe trail for today's run.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <button
+                  onClick={() => onNavigate("challenges")}
+                  className="inline-flex items-center gap-2 bg-kinetic-gradient text-on-primary-fixed px-8 py-4 rounded-xl font-headline font-bold uppercase tracking-widest active:scale-95 transition-all shadow-xl shadow-primary/20"
+                >
+                  <Swords className="w-5 h-5" />
+                  Team battles
+                </button>
+                <button
+                  onClick={() => onNavigate("map")}
+                  className="inline-flex items-center gap-2 bg-surface-container-highest text-on-surface px-8 py-4 rounded-xl font-headline font-bold uppercase tracking-widest active:scale-95 transition-all border border-outline-variant/20"
+                >
+                  <MapPin className="w-5 h-5 text-primary" />
+                  Trails map
+                </button>
               </div>
-              )}
-              <button 
-                onClick={() => onNavigate(SHOW_DEMO_SCREENS ? "active-workout" : "plans")}
-                className="bg-kinetic-gradient text-on-primary-fixed px-10 py-4 rounded-xl font-headline font-bold text-lg uppercase tracking-widest active:scale-95 transition-all shadow-xl shadow-primary/20"
-              >
-                {SHOW_DEMO_SCREENS ? "Start Now" : "Browse plans"}
-              </button>
             </div>
           </div>
 
@@ -270,56 +284,40 @@ export default function Dashboard({
                   <span className="text-sm font-semibold text-on-surface-variant ml-2">pts</span>
                 </p>
               </div>
-            </div>
-
-            {/* Team Status Card */}
-            <div className="bg-surface-container rounded-3xl p-6 flex-grow flex flex-col justify-between border-l-4 border-secondary shadow-lg">
-              <div className="space-y-4">
-                <div className="flex justify-between items-start">
-                  <span className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">Community</span>
-                  <Trophy className="text-secondary w-5 h-5" />
-                </div>
-                <h3 className="font-headline text-2xl font-bold">Team Status</h3>
-                <p className="text-on-surface-variant font-body text-sm leading-relaxed">
-                  Your team is in <span className="text-secondary font-bold">3rd place!</span> Keep pushing to hit the podium this week.
-                </p>
-              </div>
-              <button 
-                onClick={() => onNavigate("leaderboard")}
-                className="w-full mt-6 bg-surface-container-highest text-primary font-label font-bold py-3 rounded-xl uppercase text-[10px] tracking-widest hover:bg-surface-bright transition-colors"
+              <button
+                type="button"
+                onClick={() => onNavigate(teamLeaderboardName ? "leaderboard" : "teams")}
+                className="w-full mt-5 bg-surface-container-highest text-primary font-label font-bold py-3 rounded-xl uppercase text-[10px] tracking-widest hover:bg-surface-bright transition-colors"
               >
-                View Leaderboard
+                {teamLeaderboardName ? "View leaderboard" : "Join or create a team"}
               </button>
             </div>
 
             {/* Corporate Hub Access */}
-            {SHOW_DEMO_SCREENS && (
-            <motion.div 
+            <motion.button
+              type="button"
               whileHover={{ scale: 1.02 }}
               onClick={() => onNavigate("corporate")}
-              className="bg-surface-container rounded-3xl p-6 shadow-xl border border-outline-variant/10 cursor-pointer group mb-6"
+              className="text-left bg-surface-container rounded-3xl p-6 shadow-xl border-l-4 border-secondary cursor-pointer group"
             >
               <div className="flex justify-between items-start mb-4">
                 <div className="bg-primary-container/20 p-3 rounded-2xl">
                   <Briefcase className="text-primary-container w-6 h-6" />
                 </div>
-                <div className="bg-surface-container-highest text-[8px] font-black uppercase px-2 py-1 rounded-full text-on-surface-variant group-hover:text-primary-container transition-colors">
-                  TechCorp HUB
-                </div>
+                <Trophy className="text-secondary w-5 h-5" />
               </div>
               <h3 className="font-headline font-black text-xl uppercase italic">Corporate Arena</h3>
-              <p className="text-xs text-on-surface-variant font-bold uppercase tracking-widest mt-1">
-                Colleague Battle • Rank #01
+              <p className="text-sm text-on-surface-variant mt-1">
+                Compete with your colleagues and departments on your company's leaderboard.
               </p>
-            </motion.div>
-            )}
+            </motion.button>
           </div>
         </div>
 
         {/* Weekly Progress Section */}
         <section className="space-y-6">
           <div className="flex justify-between items-end">
-            <h3 className="font-headline text-3xl font-black italic uppercase tracking-tight">Weekly Burn</h3>
+            <h3 className="font-headline text-3xl font-black italic uppercase tracking-tight">Weekly Steps</h3>
             <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-[0.3em] font-bold">Last 7 Days</span>
           </div>
           <div className="bg-surface-container rounded-3xl p-8 grid grid-cols-7 items-end gap-3 h-48 shadow-lg border border-outline-variant/10">

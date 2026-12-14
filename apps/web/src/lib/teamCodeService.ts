@@ -22,7 +22,8 @@ export function formatJoinCode(code: string): string {
 
 export type JoinResult = { teamId: string; teamName: string; alreadyMember: boolean };
 
-async function post<T>(path: string, idToken: string, body?: unknown): Promise<T> {
+/** POST to the Render backend with the user's Firebase ID token. */
+export async function post<T>(path: string, idToken: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {

@@ -37,6 +37,8 @@ export declare const UserSchema: z.ZodObject<{
     selectedPlanId: z.ZodOptional<z.ZodString>;
     planSelectedAt: z.ZodOptional<z.ZodDate>;
     teamId: z.ZodOptional<z.ZodString>;
+    companyId: z.ZodOptional<z.ZodString>;
+    department: z.ZodOptional<z.ZodString>;
     googleFitConnected: z.ZodDefault<z.ZodBoolean>;
     googleFitLastSync: z.ZodOptional<z.ZodDate>;
     onboardingCompleted: z.ZodDefault<z.ZodBoolean>;
@@ -75,6 +77,8 @@ export declare const UserSchema: z.ZodObject<{
     selectedPlanId?: string | undefined;
     planSelectedAt?: Date | undefined;
     teamId?: string | undefined;
+    companyId?: string | undefined;
+    department?: string | undefined;
     googleFitLastSync?: Date | undefined;
 }, {
     uid: string;
@@ -107,6 +111,8 @@ export declare const UserSchema: z.ZodObject<{
     selectedPlanId?: string | undefined;
     planSelectedAt?: Date | undefined;
     teamId?: string | undefined;
+    companyId?: string | undefined;
+    department?: string | undefined;
     googleFitConnected?: boolean | undefined;
     googleFitLastSync?: Date | undefined;
     onboardingCompleted?: boolean | undefined;

@@ -58,6 +58,9 @@ export const UserSchema = z.object({
 
   // Team competition features
   teamId: z.string().optional(),
+  // Corporate hub (set by the backend; department also editable by the user)
+  companyId: z.string().optional(),
+  department: z.string().max(40).optional(),
   googleFitConnected: z.boolean().default(false),
   googleFitLastSync: z.date().optional(),
 

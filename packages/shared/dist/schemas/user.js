@@ -56,6 +56,9 @@ exports.UserSchema = zod_1.z.object({
     planSelectedAt: zod_1.z.date().optional(),
     // Team competition features
     teamId: zod_1.z.string().optional(),
+    // Corporate hub (set by the backend; department also editable by the user)
+    companyId: zod_1.z.string().optional(),
+    department: zod_1.z.string().max(40).optional(),
     googleFitConnected: zod_1.z.boolean().default(false),
     googleFitLastSync: zod_1.z.date().optional(),
     // Metadata

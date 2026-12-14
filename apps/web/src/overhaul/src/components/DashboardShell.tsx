@@ -99,6 +99,7 @@ export function DashboardShell({
       <Dashboard
         onNavigate={onNavigate}
         userAvatarUrl={avatar}
+        userName={userProfile?.displayName ?? currentUser?.displayName}
         todaySteps={summary.todaySteps}
         stepsGoal={STEPS_GOAL}
         todayCalories={summary.todayCalories}

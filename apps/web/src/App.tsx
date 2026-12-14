@@ -42,14 +42,7 @@ function withNav(load: () => Promise<{ default: ComponentType<NavProps> }>) {
 
 // Placeholder-data screens, only routed when SHOW_DEMO_SCREENS is on.
 const demoRoutes = SHOW_DEMO_SCREENS
-  ? [
-      { path: "/social", element: withNav(() => import("@/overhaul/src/components/SocialFeed")) },
-      { path: "/map", element: withNav(() => import("@/overhaul/src/components/RunClubMap")) },
-      { path: "/workouts", element: withNav(() => import("@/overhaul/src/components/Workouts")) },
-      { path: "/corporate", element: page(() => import("@/overhaul/src/components/CorporateHub")) },
-      { path: "/challenges", element: page(() => import("@/overhaul/src/components/TeamChallenges")) },
-      { path: "/active-workout", element: withNav(() => import("@/overhaul/src/components/ActiveWorkout")) },
-    ]
+  ? [{ path: "/social", element: withNav(() => import("@/overhaul/src/components/SocialFeed")) }]
   : [];
 
 const router = createBrowserRouter([
@@ -61,7 +54,6 @@ const router = createBrowserRouter([
       { path: "/auth", element: page(() => import("@/overhaul/src/routes/landingRoute")) },
       { path: "/login", element: page(() => import("@/overhaul/src/routes/loginRoute")) },
       { path: "/signup", element: page(() => import("@/overhaul/src/routes/signupRoute")) },
-      { path: "/verify", element: page(() => import("@/overhaul/src/routes/DataVerificationRoute")) },
     ],
   },
 
@@ -81,23 +73,17 @@ const router = createBrowserRouter([
           { path: "/dashboard", element: page(() => import("@/overhaul/src/routes/dashboardRoute")) },
           { path: "/leaderboard", element: page(() => import("@/overhaul/src/routes/leaderboardRoute")) },
           { path: "/profile", element: page(() => import("@/overhaul/src/routes/profileRoute")) },
-          ...demoRoutes,
-          { path: "/progress", element: page(() => import("@/overhaul/src/routes/ProgressPage")) },
-          { path: "/plans", element: page(() => import("@/overhaul/src/routes/PlanSelectionPage")) },
-          { path: "/plans/:planId", element: page(() => import("@/overhaul/src/routes/ViewPlanPage")) },
-          { path: "/workout-history", element: page(() => import("@/overhaul/src/routes/WorkoutHistoryPage")) },
+          { path: "/challenges", element: page(() => import("@/overhaul/src/routes/ChallengesPage")) },
+          { path: "/map", element: page(() => import("@/overhaul/src/routes/MapPage")) },
+          { path: "/corporate", element: page(() => import("@/overhaul/src/routes/CorporatePage")) },
           { path: "/teams", element: page(() => import("@/overhaul/src/routes/TeamsPage")) },
           { path: "/teams/create", element: page(() => import("@/overhaul/src/routes/CreateTeamPage")) },
           { path: "/teams/invitations", element: page(() => import("@/overhaul/src/routes/InvitationsPage")) },
-          { path: "/verification", element: page(() => import("@/overhaul/src/routes/DataVerificationRoute")) },
+          ...demoRoutes,
         ],
       },
     ],
   },
-
-  // ─── Fullscreen standalone (no nav shell) ───────────────────────────────────
-  { path: "/workout/:planId/:phaseId", element: page(() => import("@/overhaul/src/routes/WorkoutSessionPage")) },
-  { path: "/workout-summary/:planId/:phaseId", element: page(() => import("@/overhaul/src/routes/WorkoutSummaryPage")) },
 
   // ─── Catch-all ───────────────────────────────────────────────────────────────
   { path: "*", element: <Navigate to="/" replace /> },

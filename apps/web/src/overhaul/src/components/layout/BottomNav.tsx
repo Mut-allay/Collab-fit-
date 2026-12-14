@@ -1,27 +1,18 @@
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Home, Dumbbell, MapPin, Users, Trophy } from "lucide-react";
+import { Home, Swords, MapPin, Briefcase, Trophy } from "lucide-react";
 
-import { SHOW_DEMO_SCREENS } from "@/lib/features";
-
-const TABS = SHOW_DEMO_SCREENS
-  ? [
-      { to: "/dashboard", label: "Home", icon: Home },
-      { to: "/workouts", label: "Workout", icon: Dumbbell },
-      { to: "/map", label: "Map", icon: MapPin },
-      { to: "/social", label: "Social", icon: Users },
-      { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
-    ]
-  : [
-      { to: "/dashboard", label: "Home", icon: Home },
-      { to: "/plans", label: "Workout", icon: Dumbbell },
-      { to: "/teams", label: "Teams", icon: Users },
-      { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
-    ];
+const TABS = [
+  { to: "/dashboard", label: "Home", icon: Home },
+  { to: "/challenges", label: "Battles", icon: Swords },
+  { to: "/map", label: "Map", icon: MapPin },
+  { to: "/corporate", label: "Corporate", icon: Briefcase },
+  { to: "/leaderboard", label: "Ranks", icon: Trophy },
+];
 
 export default function BottomNav() {
   return (
-    <nav className="fixed bottom-0 w-full pb-8 pt-4 px-6 z-50 bg-background/80 backdrop-blur-xl border-t border-outline-variant/10 shadow-[0_-20px_40px_rgba(0,0,0,0.6)] rounded-t-[3rem] flex justify-around items-end">
+    <nav className="fixed bottom-0 w-full pb-8 pt-4 px-2 z-50 bg-background/80 backdrop-blur-xl border-t border-outline-variant/10 shadow-[0_-20px_40px_rgba(0,0,0,0.6)] rounded-t-[3rem] flex justify-around items-end">
       {TABS.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
@@ -39,7 +30,7 @@ export default function BottomNav() {
                 <Icon className="w-6 h-6 fill-current" />
               </motion.div>
             ) : (
-              <div className="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 group-hover:text-primary transition-all">
+              <div className="flex flex-col items-center justify-center text-on-surface-variant px-2 py-2 group-hover:text-primary transition-all">
                 <Icon className="w-6 h-6 transition-transform group-hover:scale-110" />
                 <span className="font-headline font-bold text-[8px] tracking-[0.2em] uppercase mt-1">
                   {label}
