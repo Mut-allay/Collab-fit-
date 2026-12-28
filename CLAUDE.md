@@ -161,7 +161,7 @@ No Firebase Functions are used (Spark plan). All background work runs on the Ren
 **Sync flow (automated):**
 
 - `POST /api/sync-google-fit` — called by **cron-job.org** every 6 hours with `API_SECRET_KEY`; syncs all connected users (last 7 days of steps, active calories, distance, by the user's local date)
-- `POST /api/sync-google-fit/me` — called by frontend "Sync Now" button with Firebase ID token; returns 409 `{ reconnectRequired: true }` if the user must reconnect
+- `POST /api/sync-google-fit/me` — called by frontend "Sync Now" button with Firebase ID token; returns 409 `{ reconnectRequired: true }` if the user must reconnect, or 409 `{ setupRequired: true }` if their Google account has no Google Health profile yet (they must set up the Google Health app; the connection is kept)
 
 **Leaderboard aggregation:**
 

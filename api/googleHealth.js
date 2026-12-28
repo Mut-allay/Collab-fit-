@@ -149,8 +149,9 @@ async function deviceOnlyDailyTotals(request, metric, startDate, endDate, log) {
     return result;
   } catch (err) {
     // Auth problems (revoked grant, bad client config, missing scope) would
-    // fail the fallback too — surface them to the caller instead.
-    if (isAuthError(err)) throw err;
+    // fail the fallback too — surface them to the caller instead. Same for an
+    // account with no Google Health profile.
+    if (isAuthError(err) || isAccountNotLinkedError(err)) throw err;
     log(
       `Health API: all-sources minus manual failed for ${metric.dataType} ` +
         `(${err.message}); falling back to google-wearables`,
@@ -193,6 +194,20 @@ export async function fetchDailyActivity(request, startDate, endDate, log = cons
 export function isAuthError(err) {
   const status = err?.response?.status;
   return status === 401 || status === 403 || typeof err?.response?.data?.error === 'string';
+}
+
+/**
+ * The user granted access, but their Google account has no Google Health
+ * profile yet (400 FAILED_PRECONDITION, reason ACCOUNT_NOT_LINKED). They must
+ * set up the Google Health app; reconnecting does not help.
+ */
+export function isAccountNotLinkedError(err) {
+  const apiError = err?.response?.data?.error;
+  if (err?.response?.status !== 400 || typeof apiError !== 'object') return false;
+  return (
+    (apiError?.details ?? []).some((d) => d.reason === 'ACCOUNT_NOT_LINKED') ||
+    /not linked to Google Health/i.test(apiError?.message ?? '')
+  );
 }
 
 /** True when the granted scope string includes everything we need. */

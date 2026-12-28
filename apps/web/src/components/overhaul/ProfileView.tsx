@@ -10,6 +10,7 @@ import {
   disconnectGoogleFit,
   syncGoogleFitNow,
   connectErrorMessage,
+  HEALTH_SETUP_MESSAGE,
   SyncError,
 } from "@/lib/googleFitService";
 
@@ -27,6 +28,9 @@ export default function ProfileView() {
       toast.success(
         "Google Health connected! Your activity will sync automatically."
       );
+      void updateUserProfile({ googleFitConnected: true });
+    } else if (googleFit === "setup_required") {
+      toast.warning(HEALTH_SETUP_MESSAGE, { duration: 15000 });
       void updateUserProfile({ googleFitConnected: true });
     } else if (googleFit === "error") {
       toast.error(connectErrorMessage(searchParams.get("reason")));
