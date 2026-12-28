@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchDailyActivity, hasRequiredScopes, addDays, HEALTH_SCOPES } from './googleHealth.js';
+import { fetchDailyActivity, hasRequiredScopes, isAccountNotLinkedError, addDays, HEALTH_SCOPES } from './googleHealth.js';
 
 const civil = (date) => {
   const [year, month, day] = date.split('-').map(Number);
@@ -136,4 +136,22 @@ test('auth errors are not swallowed by the fallback', async () => {
   const logs = [];
   await assert.rejects(fetchDailyActivity(request, '2026-12-06', '2026-12-14', (m) => logs.push(m)), /Invalid Credentials/);
   assert.equal(logs.length, 0);
+});
+
+test('an account without Google Health is reported, not retried', async () => {
+  const notLinked = (error) => Object.assign(new Error('x'), { response: { status: 400, data: { error } } });
+  const byReason = notLinked({ details: [{ reason: 'ACCOUNT_NOT_LINKED' }] });
+  const byMessage = notLinked({ message: 'The account is not linked to Google Health.' });
+  assert.ok(isAccountNotLinkedError(byReason));
+  assert.ok(isAccountNotLinkedError(byMessage));
+  assert.ok(!isAccountNotLinkedError(notLinked({ message: 'bad filter' })));
+  assert.ok(!isAccountNotLinkedError(new Error('network')));
+
+  const bodies = [];
+  const request = async (opts) => {
+    bodies.push(opts.data);
+    throw byMessage;
+  };
+  await assert.rejects(fetchDailyActivity(request, '2026-12-10', '2026-12-12', () => {}), byMessage);
+  assert.ok(bodies.every((b) => !b?.dataSourceFamily));
 });

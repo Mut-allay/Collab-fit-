@@ -71,6 +71,10 @@ export async function syncGoogleFitNow(idToken: string): Promise<void> {
   }
 }
 
+/** Shown when access was granted but the Google account has no Google Health profile. */
+export const HEALTH_SETUP_MESSAGE =
+  'Connected, but Google Health is not set up on your Google account yet. Open the Google Health app, sign in with the same account and finish setup, then tap Sync now.';
+
 /** User-facing message for the `?googleFit=error&reason=...` OAuth redirect. */
 export function connectErrorMessage(reason: string | null): string {
   if (reason === 'scope_denied') {

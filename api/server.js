@@ -18,6 +18,7 @@ import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { google } from 'googleapis';
 import {
+  isAccountNotLinkedError,
   HEALTH_SCOPES,
   HEALTH_API_VERSION,
   fetchDailyActivity,
@@ -274,6 +275,9 @@ app.get('/api/auth/google/callback', async (req, res) => {
       await syncUserActivity({ uid: userId, googleFitRefreshToken: tokens.refresh_token, googleHealthApi: HEALTH_API_VERSION });
     } catch (err) {
       console.error(`Initial sync failed for ${userId}:`, err.message);
+      if (err.code === 'HEALTH_SETUP_REQUIRED') {
+        return res.redirect(`${frontendUrl}/profile?googleFit=setup_required`);
+      }
     }
 
     return res.redirect(`${frontendUrl}/profile?googleFit=connected`);
@@ -331,6 +335,9 @@ app.post('/api/sync-google-fit/me', verifyFirebaseToken, async (req, res) => {
   } catch (err) {
     if (err.code === 'RECONNECT_REQUIRED') {
       return res.status(409).json({ error: err.message, reconnectRequired: true });
+    }
+    if (err.code === 'HEALTH_SETUP_REQUIRED') {
+      return res.status(409).json({ error: err.message, setupRequired: true });
     }
     console.error('User sync error:', err);
     res.status(500).json({ error: 'Sync failed' });
@@ -408,6 +415,20 @@ class ReconnectRequiredError extends Error {
   }
 }
 
+/**
+ * Access was granted, but the Google account has no Google Health profile.
+ * The connection is kept: syncing works once the user finishes setup.
+ */
+class HealthSetupRequiredError extends Error {
+  constructor() {
+    super(
+      'Google Health is not set up on your Google account yet. Open the Google Health app, ' +
+        'sign in with the same account and finish setup, then tap Sync now.',
+    );
+    this.code = 'HEALTH_SETUP_REQUIRED';
+  }
+}
+
 /** Mark the user disconnected so the UI shows "Connect" again. */
 async function markDisconnected(uid, reason) {
   await db.collection('users').doc(uid).update({
@@ -446,6 +467,7 @@ async function syncUserActivity(user) {
   try {
     days = await fetchDailyActivity(request, startDate, endDate);
   } catch (err) {
+    if (isAccountNotLinkedError(err)) throw new HealthSetupRequiredError();
     const status = err.response?.status;
     const oauthError = err.response?.data?.error;
     if (oauthError === 'invalid_client' || oauthError === 'unauthorized_client') {
