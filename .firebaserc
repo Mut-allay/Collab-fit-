@@ -1,6 +1,6 @@
 {
   "projects": {
     "default": "fitspark-staging",
-    "production": "fitspark-production"
+    "production": "fitspark-2"
   }
 }
