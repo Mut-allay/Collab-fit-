@@ -71,6 +71,7 @@ const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: "/dashboard", element: page(() => import("@/overhaul/src/routes/dashboardRoute")) },
+          { path: "/steps", element: page(() => import("@/overhaul/src/routes/StepsPage")) },
           { path: "/leaderboard", element: page(() => import("@/overhaul/src/routes/leaderboardRoute")) },
           { path: "/profile", element: page(() => import("@/overhaul/src/routes/profileRoute")) },
           { path: "/challenges", element: page(() => import("@/overhaul/src/routes/ChallengesPage")) },

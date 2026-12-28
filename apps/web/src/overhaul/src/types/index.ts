@@ -6,6 +6,7 @@ export type ScreenState =
   | "signup"
   | "onboarding"
   | "dashboard"
+  | "steps"
   | "leaderboard"
   | "map"
   | "corporate"

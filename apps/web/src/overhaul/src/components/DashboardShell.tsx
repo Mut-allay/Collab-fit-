@@ -17,7 +17,8 @@ import {
   SyncError,
 } from "@/lib/googleFitService";
 
-const STEPS_GOAL = 10_000;
+import { STEPS_GOAL } from "@/lib/stepHistory";
+
 const CALORIES_GOAL = 600;
 const DISTANCE_GOAL_METERS = 8000;
 
@@ -51,6 +52,7 @@ export function DashboardShell({
       await syncGoogleFitNow(idToken);
       await updateUserProfile({});
       await queryClient.invalidateQueries({ queryKey: ["dailyActivityLogs"] });
+      void queryClient.invalidateQueries({ queryKey: ["stepHistory"] });
       toast.success("Sync complete!");
     } catch (err) {
       if (err instanceof SyncError && err.reconnectRequired) {
@@ -111,7 +113,7 @@ export function DashboardShell({
         weeklyBarPercentages={summary.weeklyBarPercentages}
         weeklyStepCounts={summary.weeklyStepCounts}
         weeklyDistanceMeters={summary.weeklyDistanceMeters}
-        highlightDayIndex={summary.highlightDayIndex}
+        weeklyDayLabels={summary.weeklyDayLabels}
         googleFitConnected={Boolean(userProfile?.googleFitConnected)}
         onConnectGoogleFit={handleConnectGoogleFit}
         onSyncGoogleFit={handleSyncGoogleFit}
