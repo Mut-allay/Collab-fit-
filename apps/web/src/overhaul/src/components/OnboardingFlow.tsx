@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useOnboardingStore } from "@/store/onboardingStore";
 import { useAuth } from "@/contexts/AuthContext";
@@ -17,7 +17,12 @@ export default function OnboardingFlow() {
   const { step, metrics, updateMetrics, setStep, reset } = useOnboardingStore();
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const { currentUser, updateUserProfile } = useAuth();
+  const { currentUser, userProfile, updateUserProfile } = useAuth();
+
+  // Each step starts at the top, not where the previous one was scrolled to.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
 
   const handleUpdateMetrics = (data: Partial<OnboardingMetrics>) =>
     updateMetrics(data);
@@ -91,6 +96,7 @@ export default function OnboardingFlow() {
         {step === 5 && (
           <OnboardingSuccess
             metrics={metrics}
+            name={userProfile?.displayName ?? currentUser?.displayName}
             onComplete={() => {
               reset();
               navigate("/dashboard");

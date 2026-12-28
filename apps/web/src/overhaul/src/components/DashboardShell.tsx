@@ -8,6 +8,7 @@ import {
   summarizeDailyLogs,
   useDailyActivityLogsQuery,
 } from "@/hooks/useDailyActivityLogsQuery";
+import { useTeam } from "@/hooks/useTeam";
 import { useMonthlyLeaderboardQuery } from "@/hooks/useMonthlyLeaderboardQuery";
 import { mapLeaderboardToRows } from "@/lib/leaderboardUi";
 import {
@@ -28,6 +29,7 @@ export function DashboardShell({
   const [isSyncingGoogleFit, setIsSyncingGoogleFit] = useState(false);
   const queryClient = useQueryClient();
   const { currentUser, userProfile, updateUserProfile } = useAuth();
+  const { team } = useTeam();
 
   const { data: logs = [] } = useDailyActivityLogsQuery(currentUser?.uid);
   const summary = summarizeDailyLogs(logs, {
@@ -81,16 +83,16 @@ export function DashboardShell({
   const { data: leaderboard } = useMonthlyLeaderboardQuery(
     leaderboardMonth,
     leaderboardYear,
-    { enabled: Boolean(userProfile?.teamId) }
+    { enabled: Boolean(team) }
   );
 
   const currentTeamLeaderboard = useMemo(() => {
-    if (!leaderboard || !userProfile?.teamId) return null;
+    if (!leaderboard || !team) return null;
     return mapLeaderboardToRows(leaderboard, {
-      userTeamId: userProfile.teamId,
+      userTeamId: team.id,
       metric: "steps",
     }).find((row) => row.isUserTeam) ?? null;
-  }, [leaderboard, userProfile?.teamId]);
+  }, [leaderboard, team]);
 
   const avatar = userProfile?.photoURL ?? currentUser?.photoURL ?? null;
 

@@ -205,6 +205,7 @@ No Firebase Functions are used (Spark plan). All background work runs on the Ren
 | Variable       | Description                                                  |
 | -------------- | ------------------------------------------------------------ |
 | `VITE_API_URL` | Render backend URL, e.g. `https://<render-app>.onrender.com` |
+| `VITE_CARTO_API_KEY` | Free CARTO basemaps key; without it the map shows an "API KEY REQUIRED" watermark |
 
 ## Current Focus
 

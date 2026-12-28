@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   createTeam,
-  getTeam,
   updateTeam,
   removeTeamMember,
   leaveTeam,
@@ -10,7 +9,7 @@ import {
   respondToInvitation,
   onTeamInvitationsUpdate,
 } from '@/lib/firestoreService';
-import { updateDoc, doc, onSnapshot } from 'firebase/firestore';
+import { updateDoc, doc, onSnapshot, runTransaction } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Team, TeamInvitation, CreateTeam } from '@fitspark/shared';
 
@@ -31,6 +30,15 @@ interface TeamActions {
   clearError: () => void;
 }
 
+/** Forgets a team the user is no longer in, unless they joined another meanwhile. */
+async function clearStaleTeam(uid: string, teamId: string): Promise<void> {
+  const userRef = doc(db, 'users', uid);
+  await runTransaction(db, async (tx) => {
+    const profile = await tx.get(userRef);
+    if (profile.data()?.teamId === teamId) tx.update(userRef, { teamId: null });
+  });
+}
+
 export function useTeam(): TeamState & TeamActions {
   const { currentUser } = useAuth();
   const [state, setState] = useState<TeamState>({
@@ -40,57 +48,56 @@ export function useTeam(): TeamState & TeamActions {
     error: null,
   });
 
-  // Load user's team on mount
+  // Follow the user's team live, so members who join, leave or are removed show
+  // up straight away.
   useEffect(() => {
     if (!currentUser) {
-      setState(prev => ({ ...prev, isLoading: false }));
+      setState(prev => ({ ...prev, team: null, isLoading: false }));
       return;
     }
+    const uid = currentUser.uid;
+    let teamId: string | null = null;
+    let stopTeam: (() => void) | undefined;
 
-    const loadTeam = async () => {
-      try {
-        setState(prev => ({ ...prev, isLoading: true, error: null }));
-        
-        // Get user's team ID from their profile
-        const userRef = doc(db, 'users', currentUser.uid);
-        const unsubscribe = onSnapshot(userRef, async (doc) => {
-          if (doc.exists()) {
-            const userData = doc.data();
-            const teamId = userData.teamId;
-            
-            if (teamId) {
-              const team = await getTeam(teamId);
-              setState(prev => ({
-                ...prev,
-                team,
-                isLoading: false,
-              }));
-            } else {
-              setState(prev => ({
-                ...prev,
-                team: null,
-                isLoading: false,
-              }));
+    const show = (team: Team | null, error: string | null = null) =>
+      setState(prev => ({ ...prev, team, error, isLoading: false }));
+
+    setState(prev => ({ ...prev, isLoading: true, error: null }));
+    const stopProfile = onSnapshot(
+      doc(db, 'users', uid),
+      (profile) => {
+        const next: string | null = profile.data()?.teamId || null;
+        if (next && next === teamId) return;
+        teamId = next;
+        stopTeam?.();
+        stopTeam = undefined;
+        if (!next) return show(null);
+
+        stopTeam = onSnapshot(
+          doc(db, 'teams', next),
+          (snap) => show(snap.exists() ? ({ ...snap.data(), id: snap.id } as Team) : null),
+          (error) => {
+            if (error.code !== 'permission-denied') {
+              console.error('Error loading team:', error);
+              return show(null, 'Failed to load team');
             }
+            // Only members can read a team: the leader removed this user, or the
+            // team is gone. Nobody else may edit their profile, so tidy it here.
+            show(null);
+            clearStaleTeam(uid, next).catch((err) =>
+              console.error('Could not clear the old team:', err));
           }
-        });
-
-        return unsubscribe;
-      } catch (error) {
+        );
+      },
+      (error) => {
         console.error('Error loading team:', error);
-        setState(prev => ({
-          ...prev,
-          isLoading: false,
-          error: error instanceof Error ? error.message : 'Failed to load team',
-        }));
+        show(null, 'Failed to load team');
       }
-    };
+    );
 
-    const unsubscribe = loadTeam();
     return () => {
-      if (unsubscribe) {
-        unsubscribe.then(unsub => unsub && unsub());
-      }
+      stopTeam?.();
+      stopProfile();
     };
   }, [currentUser]);
 
@@ -183,14 +190,8 @@ export function useTeam(): TeamState & TeamActions {
 
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
+      // Their own profile is cleared by their app (see clearStaleTeam).
       await removeTeamMember(state.team.id, userId);
-      
-      // Update the removed user's team ID
-      const userRef = doc(db, 'users', userId);
-      await updateDoc(userRef, {
-        teamId: null,
-      });
-      
       setState(prev => ({ ...prev, isLoading: false }));
     } catch (error) {
       console.error('Error removing member:', error);

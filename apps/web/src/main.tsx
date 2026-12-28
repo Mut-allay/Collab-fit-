@@ -10,10 +10,22 @@ const queryClient = new QueryClient({
   },
 });
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </React.StrictMode>
-);
+function render() {
+  ReactDOM.createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </React.StrictMode>
+  );
+}
+
+// Dev server only: skip the login screen (see lib/localTestMode.ts).
+if (import.meta.env.DEV && import.meta.env.VITE_USE_EMULATORS === "true") {
+  import("@/lib/localTestMode")
+    .then(({ startLocalTestMode }) => startLocalTestMode())
+    .catch((error) => console.error("Local test mode failed:", error))
+    .finally(render);
+} else {
+  render();
+}

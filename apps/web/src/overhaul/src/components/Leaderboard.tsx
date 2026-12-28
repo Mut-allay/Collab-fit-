@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
-import { Zap, Bell, Trophy } from "lucide-react";
+import { Zap, Trophy } from "lucide-react";
 import type { ScreenState } from "@/overhaul/src/types";
 import type { LeaderboardTeamRow } from "@/lib/leaderboardUi";
-import { mapLeaderboardToRows } from "@/lib/leaderboardUi";
+import { initialsOf, mapLeaderboardToRows } from "@/lib/leaderboardUi";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTeam } from "@/hooks/useTeam";
 import { useMonthlyLeaderboardQuery } from "@/hooks/useMonthlyLeaderboardQuery";
 
 const MONTHS = [
@@ -20,9 +21,6 @@ const MONTHS = [
   "November",
   "December",
 ] as const;
-
-const DEFAULT_LEADERBOARD_AVATAR =
-  "https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=512&auto=format&fit=crop";
 
 function LeaderboardSkeleton() {
   return (
@@ -59,16 +57,15 @@ interface LeaderboardProps {
 }
 
 export default function Leaderboard({
+  onNavigate,
   teams: teamsFromProps,
   lastUpdatedText: lastUpdatedProp,
   errorMessage: errorProp,
   metric: metricProp,
 }: LeaderboardProps) {
-  const { userProfile } = useAuth();
-  const [activeFilter, setActiveFilter] = useState<"global" | "regional" | "friends">(
-    "global"
-  );
-
+  const { currentUser, userProfile } = useAuth();
+  const { team } = useTeam();
+  const teamId = team?.id;
   const [period] = useState(() => {
     const n = new Date();
     return {
@@ -99,10 +96,10 @@ export default function Leaderboard({
   const teamsRowsFromQuery = useMemo(() => {
     if (!lb) return [];
     return mapLeaderboardToRows(lb, {
-      userTeamId: userProfile?.teamId,
+      userTeamId: teamId,
       metric,
     });
-  }, [lb, userProfile?.teamId, metric]);
+  }, [lb, teamId, metric]);
 
   const teamsRows = controlled ? teamsFromProps! : teamsRowsFromQuery;
 
@@ -139,8 +136,8 @@ export default function Leaderboard({
   const podiumRows = teamsRows.slice(0, 3);
   const scoreColumnLabel =
     metric === "calories" ? "KCAL (approx)" : "STEPS (approx)";
-  const avatarUrl = userProfile?.photoURL ?? DEFAULT_LEADERBOARD_AVATAR;
-  const heroName = userTeam?.name ?? "Team Titan";
+  const avatarUrl = userProfile?.photoURL ?? currentUser?.photoURL;
+  const heroName = userTeam?.name ?? (teamId ? "Not ranked yet" : "No team yet");
   const heroRank = userTeam?.rank ?? "--";
   const heroPoints = userTeam?.points ?? 0;
 
@@ -156,15 +153,18 @@ export default function Leaderboard({
         <div className="flex items-center gap-4">
           <button
             type="button"
-            className="text-on-surface-variant hover:text-primary transition-colors p-2 rounded-full hover:bg-surface-container"
+            onClick={() => onNavigate("profile")}
+            aria-label="Your profile"
+            className="w-10 h-10 rounded-full overflow-hidden border-2 border-primary-container bg-surface-container-highest flex items-center justify-center"
           >
-            <Bell className="w-5 h-5" />
+            {avatarUrl ? (
+              <img className="w-full h-full object-cover" src={avatarUrl} alt="" />
+            ) : (
+              <span className="font-headline font-black text-sm text-primary">
+                {initialsOf(userProfile?.displayName ?? currentUser?.displayName) || "ME"}
+              </span>
+            )}
           </button>
-          <img
-            src={avatarUrl}
-            alt="Your avatar"
-            className="h-10 w-10 rounded-full object-cover border border-outline-variant/10"
-          />
         </div>
       </header>
 
@@ -194,7 +194,9 @@ export default function Leaderboard({
                     <p className="mt-3 text-sm text-on-surface-variant max-w-xl">
                       {userTeam
                         ? "Your team is currently competing for the top spot in the monthly leaderboard. Keep the streak going."
-                        : "Join a team to start earning leaderboard points and unlock team rewards."}
+                        : teamId
+                          ? "Your team will appear here after the next daily leaderboard update."
+                          : "Join a team to start earning leaderboard points and unlock team rewards."}
                     </p>
                   </div>
                 </div>
@@ -222,24 +224,7 @@ export default function Leaderboard({
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="flex flex-wrap gap-2">
-                  {(["global", "regional", "friends"] as const).map((filter) => (
-                    <button
-                      key={filter}
-                      type="button"
-                      onClick={() => setActiveFilter(filter)}
-                      className={`rounded-2xl px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] transition ${
-                        activeFilter === filter
-                          ? "bg-primary text-on-primary-fixed shadow-lg"
-                          : "bg-surface-container-highest text-on-surface-variant hover:bg-surface-container"
-                      }`}
-                    >
-                      {filter}
-                    </button>
-                  ))}
-                </div>
-
+              <div className="mt-8 flex md:justify-end">
                 <div className="flex flex-wrap gap-2">
                   {(["steps", "calories"] as const).map((option) => (
                     <button

@@ -5,74 +5,36 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useTeam } from '@/hooks/useTeam';
 import { useAuth } from '@/contexts/AuthContext';
 import { Crown, UserMinus, Footprints, Flame } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import type { Team, User } from '@fitspark/shared';
+import { useTeamMonthStats } from '@/hooks/useTeamMonthStats';
+import { initialsOf } from '@/lib/leaderboardUi';
+import type { Team } from '@fitspark/shared';
 
 interface TeamMemberListProps {
   team: Team;
   showActions?: boolean;
 }
 
-interface MemberWithStats extends User {
-  steps: number;
-  calories: number;
-}
-
 export function TeamMemberList({ team, showActions = true }: TeamMemberListProps) {
-  const { currentUser } = useAuth();
-  const { removeMember, isLoading } = useTeam();
-  const [members, setMembers] = useState<MemberWithStats[]>([]);
-
+  const { currentUser, userProfile } = useAuth();
+  const { removeMember, isLoading, error } = useTeam();
+  const stats = useTeamMonthStats(team.id);
   const isLeader = currentUser?.uid === team.leaderId;
 
-  // Load member details
-  useEffect(() => {
-    const unsubscribes: (() => void)[] = [];
-
-    const loadMembers = async () => {
-      const memberPromises = team.memberIds.map(async (memberId: string) => {
-        const userRef = doc(db, 'users', memberId);
-        return new Promise<MemberWithStats>((resolve) => {
-          const unsubscribe = onSnapshot(userRef, (doc) => {
-            if (doc.exists()) {
-              const userData = doc.data() as User;
-              resolve({
-                ...userData,
-                steps: 0, // TODO: Get actual steps from daily activity
-                calories: 0, // TODO: Get actual calories from daily activity
-              });
-            }
-          });
-          unsubscribes.push(unsubscribe);
-        });
-      });
-
-      const memberData = await Promise.all(memberPromises);
-      setMembers(memberData);
+  const members = team.memberIds.map((uid) => {
+    const entry = stats?.members.find((s) => s.userId === uid);
+    const ownName = uid === currentUser?.uid ? userProfile?.displayName : undefined;
+    return {
+      uid,
+      name: ownName || entry?.displayName || 'New teammate',
+      steps: entry?.steps ?? 0,
+      calories: entry?.calories ?? 0,
     };
-
-    loadMembers();
-
-    return () => {
-      unsubscribes.forEach(unsubscribe => unsubscribe());
-    };
-  }, [team.memberIds]);
+  });
 
   const handleRemoveMember = async (memberId: string) => {
     if (confirm('Are you sure you want to remove this member?')) {
       await removeMember(memberId);
     }
-  };
-
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(word => word[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
   };
 
   return (
@@ -85,6 +47,7 @@ export function TeamMemberList({ team, showActions = true }: TeamMemberListProps
       </CardHeader>
       
       <CardContent>
+        {error && <p role="alert" className="mb-3 text-sm text-error">{error}</p>}
         <div className="space-y-3">
           {members.map((member) => (
             <div
@@ -94,14 +57,14 @@ export function TeamMemberList({ team, showActions = true }: TeamMemberListProps
               <div className="flex items-center gap-3">
                 <Avatar>
                   <AvatarFallback>
-                    {getInitials(member.displayName || member.email)}
+                    {initialsOf(member.name)}
                   </AvatarFallback>
                 </Avatar>
                 
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-medium">
-                      {member.displayName || member.email}
+                      {member.name}
                     </span>
                     {member.uid === team.leaderId && (
                       <Crown className="h-4 w-4 text-tertiary-container" />
@@ -130,6 +93,7 @@ export function TeamMemberList({ team, showActions = true }: TeamMemberListProps
                 <Button
                   variant="outline"
                   size="sm"
+                  aria-label={`Remove ${member.name}`}
                   onClick={() => handleRemoveMember(member.uid)}
                   disabled={isLoading}
                 >

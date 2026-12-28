@@ -105,13 +105,13 @@ export default function ChallengesPage() {
                   <p className="font-label text-[10px] uppercase tracking-[0.3em] text-primary-container font-black">
                     Your team
                   </p>
-                  <h2 className="font-headline font-black text-3xl uppercase italic break-words leading-tight">{team.name}</h2>
+                  <h2 className="font-headline font-black text-2xl sm:text-3xl uppercase italic break-words leading-tight">{team.name}</h2>
                   <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mt-1">
                     {team.memberIds.length} member{team.memberIds.length === 1 ? "" : "s"}
                     {isLeader && " · You lead"}
                   </p>
                 </div>
-                <Swords className="w-10 h-10 text-primary-container shrink-0" />
+                <Swords className="hidden sm:block w-10 h-10 text-primary-container shrink-0" />
               </div>
 
               {isLeader ? (
@@ -259,12 +259,12 @@ function JoinBattleForm() {
         placeholder="Battle code"
         aria-label="Battle code"
         maxLength={7}
-        className={`${fieldClass} h-14 font-headline font-bold tracking-[0.3em] uppercase placeholder:normal-case placeholder:tracking-normal`}
+        className={`${fieldClass} min-w-0 h-14 font-headline font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase placeholder:normal-case placeholder:tracking-normal`}
       />
       <button
         type="submit"
         disabled={busy || !code.trim()}
-        className="h-14 px-6 rounded-2xl bg-surface-container-highest text-primary font-headline font-black uppercase tracking-widest disabled:opacity-50 inline-flex items-center gap-2"
+        className="shrink-0 h-14 px-5 rounded-2xl bg-surface-container-highest text-primary font-headline font-black uppercase tracking-widest disabled:opacity-50 inline-flex items-center gap-2"
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
         Join

@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useTeam } from '@/hooks/useTeam';
+import { useTeamMonthStats } from '@/hooks/useTeamMonthStats';
 import { useAuth } from '@/contexts/AuthContext';
 import { Users, Crown, Footprints, Flame } from 'lucide-react';
 import type { Team } from '@fitspark/shared';
@@ -14,6 +15,7 @@ interface TeamCardProps {
 export function TeamCard({ team, showActions = true }: TeamCardProps) {
   const { currentUser } = useAuth();
   const { leaveCurrentTeam, isLoading } = useTeam();
+  const stats = useTeamMonthStats(team.id);
   
   const isLeader = currentUser?.uid === team.leaderId;
   const isMember = team.memberIds.includes(currentUser?.uid || '');
@@ -53,7 +55,7 @@ export function TeamCard({ team, showActions = true }: TeamCardProps) {
               <span className="text-sm font-medium text-muted-foreground">Steps</span>
             </div>
             <div className="text-2xl font-bold">
-              {team.currentMonthTotal.steps.toLocaleString()}
+              {(stats?.totalSteps ?? 0).toLocaleString()}
             </div>
           </div>
           
@@ -63,7 +65,7 @@ export function TeamCard({ team, showActions = true }: TeamCardProps) {
               <span className="text-sm font-medium text-muted-foreground">Calories</span>
             </div>
             <div className="text-2xl font-bold">
-              {Math.round(team.currentMonthTotal.calories).toLocaleString()}
+              {Math.round(stats?.totalCalories ?? 0).toLocaleString()}
             </div>
           </div>
         </div>
