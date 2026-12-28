@@ -63,7 +63,7 @@ node packages/seeding/scripts/seed-workout-history.js --email <email>  # sample 
 ```
 
 **Package manager**: `pnpm@9.15.9` required. **Node**: `20.x`.
-**Firebase projects**: `fitspark-staging` (default) / `fitspark-production`. Switch with `firebase use <project>`.
+**Firebase projects**: `fitspark-staging` (default) / `fitspark-2` (production). Switch with `firebase use <project>`.
 
 ---
 
