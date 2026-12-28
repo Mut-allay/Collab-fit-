@@ -6,6 +6,7 @@ const ROUTES: Partial<Record<ScreenState, string>> = {
   login: "/login",
   signup: "/signup",
   dashboard: "/dashboard",
+  steps: "/steps",
   leaderboard: "/leaderboard",
   map: "/map",
   social: "/social",

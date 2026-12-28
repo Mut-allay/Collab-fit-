@@ -87,6 +87,7 @@ api/               Express server on Render: Google Health OAuth + sync, leaderb
   - `ProtectedRoute` → `AppLayout` (top header + `BottomNav`) — `/dashboard`, `/challenges`, `/map`, `/corporate`, `/leaderboard`, `/profile`, `/teams`. `ProtectedRoute` also redirects users who haven't finished `/onboarding`.
 - **Bottom nav**: Home, Battles (`/challenges`), Map, Corporate, Ranks (`/leaderboard`). Teams (`/teams`) is reached from Battles and Home; Profile from the avatar on Home.
 - **Map**: `routes/MapPage.tsx` (Leaflet + react-leaflet, CARTO dark tiles from `basemaps.cartocdn.com`, OSM/CARTO credit shown in the bottom sheet). Data and limits in `lib/mapService.ts` (mirrored in `firestore.rules`).
+- **Steps history**: `routes/StepsPage.tsx` (`/steps`, opened from the rings and Weekly Steps on Home): day/week/month/6-month/year views and a per-day sync check. Data in `hooks/useStepHistory.ts`, calculations in `lib/stepHistory.ts`.
 - **Battles / Corporate**: `routes/ChallengesPage.tsx`, `routes/CorporatePage.tsx`; data in `lib/competitionService.ts`.
 - **Demo screens**: only the Social feed still uses hard-coded data; it is routed only when `VITE_SHOW_DEMO_SCREENS=true` (`lib/features.ts`).
 - **Auth**: `contexts/AuthContext.tsx` manages `currentUser` + `userProfile`. All Firebase auth calls go through `lib/authService.ts`. Sign-in is email/password or Google (`signInWithGoogle`: popup, redirect fallback when popups are blocked; creates `users/{uid}` on first sign-in). The Google provider must be enabled in Firebase Console → Authentication, and each hosting domain listed under Authorized domains.
@@ -104,6 +105,7 @@ api/               Express server on Render: Google Health OAuth + sync, leaderb
 | `teams/{teamId}`                   | Team membership (memberIds, leaderId), `currentMonthTotal` cache, `joinCode` |
 | `teamJoinCodes/{CODE}`             | Join-code → `teamId` lookup; backend-only (no client read/write)          |
 | `dailyActivityLogs/{logId}`        | Per-user daily steps + calories (`userId`, `date: YYYY-MM-DD`, `source`) |
+| `activityHistory/{uid}`            | Copy of a user's last 400 days from Google Health, for `/steps` only; backend-only, never scored |
 | `monthlyLeaderboards/{YYYY-Month}` | Pre-aggregated team rankings; written by cron, read-only from frontend   |
 | `trails/{id}`                      | Jogging routes (points, distance, `safe`, `safeVoterIds`); client-written, validated by rules |
 | `hazards/{id}`                     | Danger pins (lat/lng, category, note, `confirmIds`); client-written, validated by rules |
@@ -162,6 +164,8 @@ No Firebase Functions are used (Spark plan). All background work runs on the Ren
 
 - `POST /api/sync-google-fit` — called by **cron-job.org** every 6 hours with `API_SECRET_KEY`; syncs all connected users (last 7 days of steps, active calories, distance, by the user's local date)
 - `POST /api/sync-google-fit/me` — called by frontend "Sync Now" button with Firebase ID token; returns 409 `{ reconnectRequired: true }` if the user must reconnect, or 409 `{ setupRequired: true }` if their Google account has no Google Health profile yet (they must set up the Google Health app; the connection is kept)
+
+- `POST /api/activity-history/me` `{ refresh? }` — Firebase ID token; the caller's last 400 days straight from Google Health (`api/history.js`, tests in `history.test.js`), cached in `activityHistory/{uid}` for 10 minutes. Display only: kept out of `dailyActivityLogs` so old steps can't change competition scores.
 
 **Leaderboard aggregation:**
 

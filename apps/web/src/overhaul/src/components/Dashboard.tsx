@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Zap,
@@ -11,6 +12,7 @@ import {
   Footprints,
   Flame,
   Route,
+  ChevronRight,
 } from "lucide-react";
 import type { ScreenState } from "@/overhaul/src/types";
 import { ActivityRingGroup } from "@/overhaul/src/components/ui/ActivityRing";
@@ -28,7 +30,8 @@ interface DashboardProps {
   weeklyBarPercentages?: number[];
   weeklyStepCounts?: number[];
   weeklyDistanceMeters?: number[];
-  highlightDayIndex?: number;
+  /** One label per bar, oldest first; the last bar is today. */
+  weeklyDayLabels?: string[];
   googleFitConnected?: boolean;
   onConnectGoogleFit?: () => void;
   onSyncGoogleFit?: () => void | Promise<void>;
@@ -53,7 +56,7 @@ export default function Dashboard({
   weeklyBarPercentages,
   weeklyStepCounts,
   weeklyDistanceMeters,
-  highlightDayIndex = 6,
+  weeklyDayLabels,
   googleFitConnected = false,
   onConnectGoogleFit,
   onSyncGoogleFit,
@@ -63,7 +66,7 @@ export default function Dashboard({
   teamLeaderboardPoints,
 }: DashboardProps) {
   const weeklyData = weeklyBarPercentages ?? DEFAULT_WEEKLY;
-  const days = ["M", "T", "W", "T", "F", "S", "S"];
+  const [selectedDay, setSelectedDay] = useState(6);
   const stepsRatio = Math.min(1, todaySteps / Math.max(1, stepsGoal));
   const calRatio = Math.min(1, todayCalories / Math.max(1, caloriesGoal));
   const distRatio = Math.min(
@@ -108,8 +111,15 @@ export default function Dashboard({
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-surface-container-low rounded-3xl p-6 shadow-lg border border-outline-variant/10 flex items-center gap-5 sm:gap-6"
+          className="bg-surface-container-low rounded-3xl p-6 shadow-lg border border-outline-variant/10 flex items-center gap-5 sm:gap-6 relative"
         >
+          <button
+            type="button"
+            onClick={() => onNavigate("steps")}
+            aria-label="See your steps history"
+            className="absolute inset-0 z-10 rounded-3xl"
+          />
+          <ChevronRight className="absolute top-5 right-4 w-5 h-5 text-on-surface-variant" aria-hidden />
           <div className="relative flex items-center justify-center shrink-0 w-32 h-32 sm:w-44 sm:h-44">
             <ActivityRingGroup
               size={176}
@@ -322,36 +332,49 @@ export default function Dashboard({
 
         {/* Weekly Progress Section */}
         <section className="space-y-6">
-          <div className="flex justify-between items-end">
+          <div className="flex justify-between items-end gap-3">
             <h3 className="font-headline text-3xl font-black italic uppercase tracking-tight">Weekly Steps</h3>
-            <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-[0.3em] font-bold">Last 7 Days</span>
+            <button
+              type="button"
+              onClick={() => onNavigate("steps")}
+              className="inline-flex items-center gap-1 py-2 font-label text-xs font-bold text-primary whitespace-nowrap"
+            >
+              See history
+              <ChevronRight className="w-4 h-4" aria-hidden />
+            </button>
           </div>
-          <div className="bg-surface-container rounded-3xl p-8 grid grid-cols-7 items-end gap-3 h-48 shadow-lg border border-outline-variant/10">
-            {weeklyData.map((val, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-2 h-full justify-end">
-                <motion.div 
-                  initial={{ height: 0 }}
-                  animate={{ height: `${val}%` }}
-                  transition={{ delay: idx * 0.05, duration: 0.5 }}
-                  className={`w-full rounded-full relative group cursor-pointer`}
+          <div className="bg-surface-container rounded-3xl p-6 shadow-lg border border-outline-variant/10">
+            <p className="text-sm text-on-surface-variant" aria-live="polite">
+              <span className="font-headline text-xl font-bold text-on-surface">
+                {(weeklyStepCounts?.[selectedDay] ?? 0).toLocaleString()}
+              </span>{" "}
+              steps, {((weeklyDistanceMeters?.[selectedDay] ?? 0) / 1000).toFixed(1)} km{" "}
+              {selectedDay === 6 ? "today" : `on ${weeklyDayLabels?.[selectedDay] ?? ""}`}
+            </p>
+            <div className="mt-5 grid grid-cols-7 gap-3 h-36">
+              {weeklyData.map((val, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSelectedDay(idx)}
+                  aria-pressed={idx === selectedDay}
+                  aria-label={`${weeklyDayLabels?.[idx] ?? ""}: ${(weeklyStepCounts?.[idx] ?? 0).toLocaleString()} steps`}
+                  className="flex flex-col items-center gap-2 h-full min-w-0"
                 >
-                  <div className={`absolute inset-0 w-full rounded-full ${idx === highlightDayIndex ? 'bg-kinetic-gradient' : 'bg-primary-container/20 hover:bg-primary-container/40'} transition-colors`} />
-                  <div className="absolute -top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-background px-2 py-1 rounded text-[8px] font-bold whitespace-nowrap max-w-[120px] text-center leading-tight">
-                    {(weeklyStepCounts?.[idx] ?? Math.round((val / 100) * 12_000)).toLocaleString()}{" "}
-                    steps
-                    {Array.isArray(weeklyDistanceMeters) ? (
-                      <>
-                        <br />
-                        {((weeklyDistanceMeters[idx] ?? 0) / 1000).toFixed(1)} km
-                      </>
-                    ) : null}
-                  </div>
-                </motion.div>
-                <span className={`font-label text-[10px] ${idx === highlightDayIndex ? 'text-primary font-black' : 'text-on-surface-variant'} transition-colors`}>
-                  {days[idx]}
-                </span>
-              </div>
-            ))}
+                  <span className="flex-1 w-full flex items-end min-h-0">
+                    <motion.span
+                      initial={{ height: 0 }}
+                      animate={{ height: `${val}%` }}
+                      transition={{ delay: idx * 0.05, duration: 0.5 }}
+                      className={`block w-full rounded-full ${idx === selectedDay ? "bg-kinetic-gradient" : "bg-primary-container/30"}`}
+                    />
+                  </span>
+                  <span className={`font-label text-[11px] ${idx === selectedDay ? "text-primary font-black" : "text-on-surface-variant"}`}>
+                    {weeklyDayLabels?.[idx]}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </section>
       </main>

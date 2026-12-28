@@ -109,8 +109,11 @@ async function dailyRollUp(request, dataType, startDate, endDate, dataSourceFami
   return byDate;
 }
 
-/** Sum of manually-entered values per civil date for one metric. */
-async function manualTotals(request, metric, startDate, endDate) {
+/**
+ * Sum of manually-entered values per civil date for one metric.
+ * `onPoint(point, date)` sees every raw point, manual or not.
+ */
+async function manualTotals(request, metric, startDate, endDate, onPoint) {
   const totals = new Map();
   const filter =
     `${metric.filterField}.interval.civil_start_time >= "${startDate}" AND ` +
@@ -123,8 +126,9 @@ async function manualTotals(request, metric, startDate, endDate) {
       params: { filter, pageSize: 10000, ...(pageToken ? { pageToken } : {}) },
     });
     for (const point of data?.dataPoints ?? []) {
-      if (point.dataSource?.recordingMethod !== 'MANUAL') continue;
       const date = fromApiDate(metric.interval(point)?.civilStartTime);
+      onPoint?.(point, date);
+      if (point.dataSource?.recordingMethod !== 'MANUAL') continue;
       if (!date) continue;
       totals.set(date, (totals.get(date) ?? 0) + metric.fromPoint(point));
     }
@@ -188,6 +192,59 @@ export async function fetchDailyActivity(request, startDate, endDate, log = cons
     });
     return entry;
   });
+}
+
+/** Waits and retries when Google says we are asking too fast (429). */
+function withRetry(request, waitMs = 2000, tries = 3) {
+  return async (opts) => {
+    for (let i = 1; ; i++) {
+      try {
+        return await request(opts);
+      } catch (err) {
+        if (err?.response?.status !== 429 || i >= tries) throw err;
+        await new Promise((r) => setTimeout(r, waitMs * i));
+      }
+    }
+  };
+}
+
+/**
+ * Up to 90 days for the history page, manual entries removed. Unlike
+ * fetchDailyActivity there is no wearables fallback: it would store zeros for
+ * people who only carry a phone, so a failure is thrown instead.
+ *
+ * Returns `{ days: { [date]: { steps, calories, distanceMeters, manualSteps?,
+ * sources? } }, latest: { time, platform } | null }`; `latest` is the newest
+ * step record Google holds in the range.
+ */
+export async function fetchHistoryChunk(request, startDate, endDate, retryWaitMs) {
+  const send = withRetry(request, retryWaitMs);
+  const days = {};
+  const sources = new Map();
+  let latest = null;
+
+  const onStepPoint = (point, date) => {
+    if (point.dataSource?.recordingMethod === 'MANUAL') return;
+    const platform = point.dataSource?.platform ?? null;
+    if (date && platform) sources.set(date, (sources.get(date) ?? new Set()).add(platform));
+    const time = point.steps?.interval?.endTime ?? point.steps?.interval?.startTime;
+    if (time && (!latest || time > latest.time)) latest = { time, platform };
+  };
+
+  for (const [key, metric] of Object.entries(METRICS)) {
+    const [rollups, manual] = await Promise.all([
+      dailyRollUp(send, metric.dataType, startDate, endDate),
+      manualTotals(send, metric, startDate, endDate, key === 'steps' ? onStepPoint : undefined),
+    ]);
+    for (const [date, point] of rollups) {
+      const typedIn = manual.get(date) ?? 0;
+      const entry = (days[date] ??= { steps: 0, calories: 0, distanceMeters: 0 });
+      entry[key] = Math.round(Math.max(0, metric.fromRollup(point) - typedIn));
+      if (key === 'steps' && typedIn > 0) entry.manualSteps = Math.round(typedIn);
+    }
+  }
+  for (const [date, set] of sources) if (days[date]) days[date].sources = [...set].sort();
+  return { days, latest };
 }
 
 /** 401/403 from the API, or an OAuth error from the token endpoint. */

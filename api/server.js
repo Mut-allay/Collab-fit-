@@ -25,6 +25,7 @@ import {
   hasRequiredScopes,
   addDays,
 } from './googleHealth.js';
+import { refreshHistory } from './history.js';
 import express from 'express';
 import cors from 'cors';
 
@@ -268,6 +269,9 @@ app.get('/api/auth/google/callback', async (req, res) => {
       updatedAt: FieldValue.serverTimestamp(),
     });
 
+    // It may be a different Google account this time: start history afresh.
+    await db.collection('activityHistory').doc(userId).delete();
+
     console.log(`Google Health connected for user ${userId}`);
 
     // Pull the last week straight away so the dashboard isn't empty.
@@ -305,6 +309,7 @@ app.delete('/api/auth/google/disconnect', verifyFirebaseToken, async (req, res) 
       googleHealthApi: FieldValue.delete(),
       updatedAt: FieldValue.serverTimestamp(),
     });
+    await db.collection('activityHistory').doc(req.uid).delete();
     res.json({ success: true });
   } catch (err) {
     console.error('Disconnect error:', err);
@@ -341,6 +346,52 @@ app.post('/api/sync-google-fit/me', verifyFirebaseToken, async (req, res) => {
     }
     console.error('User sync error:', err);
     res.status(500).json({ error: 'Sync failed' });
+  }
+});
+
+// Reading a year from Google is slow, so repeat views use the stored copy.
+const HISTORY_FRESH_MS = 10 * 60 * 1000;
+const historyLimiter = new RateLimiter(10, 10 * 60 * 1000);
+
+/**
+ * The caller's daily activity for about the last 13 months, for the steps
+ * history page. Display only: see history.js. Body: { refresh?: boolean }
+ */
+app.post('/api/activity-history/me', verifyFirebaseToken, async (req, res) => {
+  try {
+    const user = (await db.collection('users').doc(req.uid).get()).data();
+    if (!user?.googleFitConnected || !user.googleFitRefreshToken) {
+      return res.status(400).json({ error: 'Google Health not connected' });
+    }
+    const ref = db.collection('activityHistory').doc(req.uid);
+    const stored = (await ref.get()).data() ?? null;
+    const fresh = stored?.complete && Date.now() - stored.refreshedAt < HISTORY_FRESH_MS;
+    if (fresh && req.body?.refresh !== true) return res.json(stored);
+    if (!historyLimiter.hit(req.uid)) {
+      if (stored) return res.json(stored);
+      return res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' });
+    }
+
+    const auth = createOAuth2Client(user.googleFitRefreshToken);
+    let history;
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      history = await refreshHistory((opts) => auth.request(opts), stored, today);
+    } catch (err) {
+      await rethrowHealthError(req.uid, err);
+    }
+    const result = { ...history, refreshedAt: Date.now() };
+    await ref.set(result);
+    res.json(result);
+  } catch (err) {
+    if (err.code === 'RECONNECT_REQUIRED') {
+      return res.status(409).json({ error: err.message, reconnectRequired: true });
+    }
+    if (err.code === 'HEALTH_SETUP_REQUIRED') {
+      return res.status(409).json({ error: err.message, setupRequired: true });
+    }
+    console.error('History error:', err.message);
+    res.status(502).json({ error: 'Could not read your history from Google Health. Try again later.' });
   }
 });
 
@@ -440,6 +491,23 @@ async function markDisconnected(uid, reason) {
   });
 }
 
+/** Turns a Google API failure into one the user can act on. Always throws. */
+async function rethrowHealthError(uid, err) {
+  if (isAccountNotLinkedError(err)) throw new HealthSetupRequiredError();
+  const status = err.response?.status;
+  const oauthError = err.response?.data?.error;
+  if (oauthError === 'invalid_client' || oauthError === 'unauthorized_client') {
+    // Our GOOGLE_CLIENT_ID / SECRET are wrong — not the user's fault.
+    throw new Error(`Google OAuth client misconfigured (${oauthError})`);
+  }
+  if (oauthError === 'invalid_grant' || status === 401 || status === 403) {
+    // Revoked access, expired grant, or missing scope — user must reconnect.
+    await markDisconnected(uid, 'access_revoked');
+    throw new ReconnectRequiredError('Google Health access was revoked. Please reconnect.');
+  }
+  throw err;
+}
+
 /**
  * Pull the last 7 days of device-measured activity from the Google Health API
  * and upsert one dailyActivityLogs doc per day. Manual entries are excluded
@@ -467,19 +535,7 @@ async function syncUserActivity(user) {
   try {
     days = await fetchDailyActivity(request, startDate, endDate);
   } catch (err) {
-    if (isAccountNotLinkedError(err)) throw new HealthSetupRequiredError();
-    const status = err.response?.status;
-    const oauthError = err.response?.data?.error;
-    if (oauthError === 'invalid_client' || oauthError === 'unauthorized_client') {
-      // Our GOOGLE_CLIENT_ID / SECRET are wrong — not the user's fault.
-      throw new Error(`Google OAuth client misconfigured (${oauthError})`);
-    }
-    if (oauthError === 'invalid_grant' || status === 401 || status === 403) {
-      // Revoked access, expired grant, or missing scope — user must reconnect.
-      await markDisconnected(user.uid, 'access_revoked');
-      throw new ReconnectRequiredError('Google Health access was revoked. Please reconnect.');
-    }
-    throw err;
+    await rethrowHealthError(user.uid, err);
   }
 
   const batch = db.batch();

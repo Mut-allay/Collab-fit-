@@ -67,6 +67,7 @@ export default function ProfileView() {
       await syncGoogleFitNow(idToken);
       await updateUserProfile({});
       await queryClient.invalidateQueries({ queryKey: ["dailyActivityLogs"] });
+      void queryClient.invalidateQueries({ queryKey: ["stepHistory"] });
       toast.success("Sync complete!");
     } catch (err) {
       if (err instanceof SyncError && err.reconnectRequired) {

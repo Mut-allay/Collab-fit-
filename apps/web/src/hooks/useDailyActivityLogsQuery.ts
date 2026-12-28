@@ -1,14 +1,8 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getUserDailyActivity } from "@/lib/firestoreService";
+import { formatDay, toYMD } from "@/lib/stepHistory";
 import type { DailyActivityLog } from "@fitspark/shared";
-
-function toYMD(d: Date) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
 
 export function useDailyActivityLogsQuery(userId: string | undefined) {
   const range = useMemo(() => {
@@ -58,7 +52,6 @@ export function summarizeDailyLogs(
     1,
     todayDistanceMeters / Math.max(1, opts.distanceGoalMeters)
   );
-  const peakIdx = stepsSeries.indexOf(Math.max(...stepsSeries));
   return {
     todaySteps,
     todayCalories,
@@ -69,6 +62,7 @@ export function summarizeDailyLogs(
     stepsProgress,
     caloriesProgress,
     distanceProgress,
-    highlightDayIndex: peakIdx >= 0 ? peakIdx : 0,
+    // The bars are the last 7 days ending today, not Monday to Sunday.
+    weeklyDayLabels: dayKeys.map((k) => formatDay(k, { weekday: "short" })),
   };
 }
