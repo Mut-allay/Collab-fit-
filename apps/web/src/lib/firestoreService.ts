@@ -38,8 +38,11 @@ export async function createTeam(
   leaderId: string,
   teamData: CreateTeam
 ): Promise<string> {
+  const { description, ...rest } = teamData;
   const newTeam = {
-    ...teamData,
+    ...rest,
+    // Firestore rejects undefined values, so leave out an empty description.
+    ...(description ? { description } : {}),
     leaderId,
     memberIds: [leaderId], // Leader is automatically a member
     createdAt: serverTimestamp(),

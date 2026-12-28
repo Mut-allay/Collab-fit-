@@ -20,7 +20,12 @@ export function ActivityRingGroup({
   const center = size / 2;
 
   return (
-    <svg width={size} height={size} className="-rotate-90">
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      className="-rotate-90 max-w-full h-auto"
+    >
       {rings.map((ring, i) => {
         const radius = center - strokeWidth / 2 - i * (strokeWidth + gap);
         const circumference = 2 * Math.PI * radius;

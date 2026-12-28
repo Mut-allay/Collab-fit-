@@ -69,6 +69,14 @@ describe("onboardingToProfile", () => {
     expect(onboardingToProfile({}, today).weeklyDistanceGoalKm).toBe(20);
   });
 
+  it("saves notification boxes as ticked when they were not touched", () => {
+    expect(onboardingToProfile({ weeklySummary: false }, today).notificationPrefs).toEqual({
+      dailyMotivation: true,
+      weeklySummary: false,
+      runReminders: true,
+    });
+  });
+
   it("maps 'prefer not to say'", () => {
     expect(onboardingToProfile({ gender: "prefer-not" }, today).gender).toBe("prefer_not_to_say");
   });

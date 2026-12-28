@@ -4,10 +4,11 @@ import type { OnboardingMetrics } from "@/overhaul/src/types";
 
 interface OnboardingSuccessProps {
   metrics?: OnboardingMetrics;
+  name?: string | null;
   onComplete?: () => void;
 }
 
-export default function OnboardingSuccess({ metrics, onComplete }: OnboardingSuccessProps) {
+export default function OnboardingSuccess({ metrics, name, onComplete }: OnboardingSuccessProps) {
   const handleStartJourney = () => {
     onComplete?.();
   };
@@ -39,7 +40,7 @@ export default function OnboardingSuccess({ metrics, onComplete }: OnboardingSuc
 
         <div className="space-y-4">
           <h1 className="font-headline font-black text-5xl md:text-6xl tracking-tighter text-on-surface">
-            You're all set, <span className="text-primary-fixed">{metrics?.fullName?.split(" ")[0] || "Runner"}</span>!
+            You're all set, <span className="text-primary-fixed">{name?.trim().split(/\s+/)[0] || "Runner"}</span>!
           </h1>
           <p className="text-on-surface-variant text-xl">
             Your personalized running journey begins now.

@@ -80,10 +80,11 @@ export function onboardingToProfile(
   // The slider shows 20 km until it is moved, so save what the user saw.
   out.weeklyDistanceGoalKm = Math.round(numberInRange(m.weeklyGoal, WEEKLY_KM.min, WEEKLY_KM.max) ?? 20);
 
+  // The boxes show as ticked until they are changed, so save what the user saw.
   out.notificationPrefs = {
-    dailyMotivation: Boolean(m.dailyMotivation),
-    weeklySummary: Boolean(m.weeklySummary),
-    runReminders: Boolean(m.runReminders),
+    dailyMotivation: m.dailyMotivation ?? true,
+    weeklySummary: m.weeklySummary ?? true,
+    runReminders: m.runReminders ?? true,
   };
 
   const code = m.joinCode?.trim().toUpperCase();

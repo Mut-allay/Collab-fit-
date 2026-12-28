@@ -51,6 +51,12 @@ import {
 type Mode = "browse" | "draw" | "flag";
 type Selection = { kind: "trail"; id: string } | { kind: "hazard"; id: string } | null;
 
+// CARTO needs a (free) key; without one it stamps "API KEY REQUIRED" on the map.
+const CARTO_KEY = import.meta.env.VITE_CARTO_API_KEY as string | undefined;
+const TILE_URL =
+  "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png" +
+  (CARTO_KEY ? `?key=${encodeURIComponent(CARTO_KEY)}` : "");
+
 const WORLD_CENTER: [number, number] = [20, 0];
 const LIME = "#cafd00";
 const DANGER = "#ff7351";
@@ -269,7 +275,7 @@ export default function MapPage() {
             style={{ background: "#0e0e0e" }}
           >
             <TileLayer
-              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+              url={TILE_URL}
               subdomains="abcd"
               maxZoom={19}
             />

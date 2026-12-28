@@ -108,9 +108,9 @@ export default function Dashboard({
         <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-surface-container-low rounded-3xl p-6 shadow-lg border border-outline-variant/10 flex items-center gap-6"
+          className="bg-surface-container-low rounded-3xl p-6 shadow-lg border border-outline-variant/10 flex items-center gap-5 sm:gap-6"
         >
-          <div className="relative flex items-center justify-center shrink-0 w-44 h-44">
+          <div className="relative flex items-center justify-center shrink-0 w-32 h-32 sm:w-44 sm:h-44">
             <ActivityRingGroup
               size={176}
               strokeWidth={13}
@@ -122,10 +122,10 @@ export default function Dashboard({
               ]}
             />
             <div className="absolute text-center">
-              <span className="block font-headline text-3xl font-black">
+              <span className="block font-headline text-lg sm:text-3xl leading-none font-black">
                 {Math.round(((stepsRatio + calRatio + distRatio) / 3) * 100)}%
               </span>
-              <span className="block font-label text-[10px] text-on-surface-variant mt-0.5 uppercase tracking-widest">
+              <span className="block font-label text-[8px] sm:text-[10px] text-on-surface-variant mt-0.5 uppercase tracking-widest">
                 Today
               </span>
             </div>
@@ -134,30 +134,36 @@ export default function Dashboard({
           <div className="flex-1 space-y-3 min-w-0">
             <div className="flex items-center gap-3">
               <Footprints className="w-4 h-4 text-primary-container shrink-0" />
-              <span className="font-headline font-bold text-lg leading-none">
-                {todaySteps.toLocaleString()}
-              </span>
-              <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">
-                / {stepsGoal.toLocaleString()} steps
-              </span>
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                <span className="font-headline font-bold text-lg leading-none">
+                  {todaySteps.toLocaleString()}
+                </span>
+                <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-wide sm:tracking-widest whitespace-nowrap">
+                  / {stepsGoal.toLocaleString()} steps
+                </span>
+              </div>
             </div>
             <div className="flex items-center gap-3">
               <Flame className="w-4 h-4 text-error shrink-0" />
-              <span className="font-headline font-bold text-lg leading-none">
-                {todayCalories.toLocaleString()}
-              </span>
-              <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">
-                / {caloriesGoal.toLocaleString()} kcal
-              </span>
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                <span className="font-headline font-bold text-lg leading-none">
+                  {todayCalories.toLocaleString()}
+                </span>
+                <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-wide sm:tracking-widest whitespace-nowrap">
+                  / {caloriesGoal.toLocaleString()} kcal
+                </span>
+              </div>
             </div>
             <div className="flex items-center gap-3">
               <Route className="w-4 h-4 text-secondary shrink-0" />
-              <span className="font-headline font-bold text-lg leading-none">
-                {distKm.toFixed(1)}
-              </span>
-              <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">
-                / {distGoalKm.toFixed(1)} km
-              </span>
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                <span className="font-headline font-bold text-lg leading-none">
+                  {distKm.toFixed(1)}
+                </span>
+                <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-wide sm:tracking-widest whitespace-nowrap">
+                  / {distGoalKm.toFixed(1)} km
+                </span>
+              </div>
             </div>
           </div>
         </motion.section>
