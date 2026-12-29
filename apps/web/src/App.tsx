@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider, Navigate, useNavigate } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, Navigate, useNavigate, type RouteObject } from "react-router-dom";
 import { lazy, Suspense, type ComponentType } from "react";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Toaster } from "sonner";
@@ -8,12 +8,14 @@ import AuthLayout from "@/overhaul/src/components/layout/AuthLayout";
 import AppLayout from "@/overhaul/src/components/layout/AppLayout";
 import ProtectedRoute from "@/overhaul/src/components/layout/ProtectedRoute";
 
+import ErrorPage from "@/overhaul/src/routes/ErrorPage";
+import { loadPage } from "@/lib/loadPage";
 import { SHOW_DEMO_SCREENS } from "@/lib/features";
 import { createOverhaulNavigate } from "@/lib/overhaulNavigate";
 
 // Pages are loaded on demand so the first visit only downloads what it needs.
 function page(load: () => Promise<{ default: ComponentType }>) {
-  const Page = lazy(load);
+  const Page = lazy(() => loadPage(load));
   return (
     <Suspense fallback={<PageFallback />}>
       <Page />
@@ -32,7 +34,7 @@ function PageFallback() {
 // Demo screens take an onNavigate prop; bridge it to the router.
 type NavProps = { onNavigate: ReturnType<typeof createOverhaulNavigate> };
 function withNav(load: () => Promise<{ default: ComponentType<NavProps> }>) {
-  const Screen = lazy(load);
+  const Screen = lazy(() => loadPage(load));
   function Wrapped() {
     const nav = createOverhaulNavigate(useNavigate());
     return <Screen onNavigate={nav} />;
@@ -45,7 +47,7 @@ const demoRoutes = SHOW_DEMO_SCREENS
   ? [{ path: "/social", element: withNav(() => import("@/overhaul/src/components/SocialFeed")) }]
   : [];
 
-const router = createBrowserRouter([
+const routes: RouteObject[] = [
   // ─── Public / Auth (AuthLayout header) ──────────────────────────────────────
   {
     element: <AuthLayout />,
@@ -91,7 +93,9 @@ const router = createBrowserRouter([
 
   // ─── Catch-all ───────────────────────────────────────────────────────────────
   { path: "*", element: <Navigate to="/" replace /> },
-]);
+];
+
+const router = createBrowserRouter([{ errorElement: <ErrorPage />, children: routes }]);
 
 export default function App() {
   return (
