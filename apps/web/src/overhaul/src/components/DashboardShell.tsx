@@ -17,10 +17,11 @@ import {
   SyncError,
 } from "@/lib/googleFitService";
 
-import { STEPS_GOAL } from "@/lib/stepHistory";
+import { METRICS } from "@/lib/stepHistory";
 
-const CALORIES_GOAL = 600;
-const DISTANCE_GOAL_METERS = 8000;
+const STEPS_GOAL = METRICS.steps.goal;
+const CALORIES_GOAL = METRICS.calories.goal;
+const DISTANCE_GOAL_METERS = METRICS.distance.goal;
 
 export function DashboardShell({
   onNavigate,

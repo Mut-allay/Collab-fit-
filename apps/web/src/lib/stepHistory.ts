@@ -1,9 +1,26 @@
 /**
- * Steps history: which days a view covers, and the bars to draw for it.
+ * Activity history (steps, calories, distance): which days a view covers, and the bars to draw for it.
  * Dates are 'YYYY-MM-DD' strings in the user's own time zone.
  */
 
-export const STEPS_GOAL = 10_000;
+const whole = (n: number) => Math.round(n).toLocaleString();
+
+/** What can be charted. `field` is the key in each day's totals. */
+export const METRICS = {
+  steps: { label: "Steps", field: "steps", unit: "steps", goal: 10_000, format: whole },
+  calories: { label: "Calories", field: "calories", unit: "kcal", goal: 600, format: whole },
+  distance: {
+    label: "Distance",
+    field: "distanceMeters",
+    unit: "km",
+    goal: 8000,
+    format: (metres: number) =>
+      (metres / 1000).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+  },
+} as const;
+export type Metric = keyof typeof METRICS;
+export const METRIC_IDS = Object.keys(METRICS) as Metric[];
+export const isMetric = (value: unknown): value is Metric => METRIC_IDS.includes(value as Metric);
 
 export const PERIODS = [
   { id: "D", label: "Day" },
@@ -33,7 +50,7 @@ export type Bar = {
   /** Short axis label; empty when there is no room for one. */
   label: string;
   name: string;
-  /** Steps for a day, or average steps per day for a week or month. */
+  /** Total for a day, or the daily average for a week or month. */
   value: number | null;
 };
 
@@ -125,27 +142,34 @@ export function mergeDays(
   return days;
 }
 
-/** Totals for the days in range that have data. */
-export function summarize(days: Map<string, DayEntry>, start: string, end: string) {
-  const total = { steps: 0, calories: 0, distanceMeters: 0, daysWithData: 0 };
-  let best: { date: string; steps: number } | null = null;
+/** One metric over the days in range that have data. */
+export function summarize(
+  days: Map<string, DayEntry>,
+  start: string,
+  end: string,
+  metric: Metric = "steps"
+) {
+  const { field } = METRICS[metric];
+  let total = 0;
+  let daysWithData = 0;
+  let best: { date: string; value: number } | null = null;
   for (const [date, d] of days) {
     if (date < start || date > end) continue;
-    total.steps += d.steps;
-    total.calories += d.calories;
-    total.distanceMeters += d.distanceMeters;
-    total.daysWithData += 1;
-    if (!best || d.steps > best.steps) best = { date, steps: d.steps };
+    const value = d[field];
+    total += value;
+    daysWithData += 1;
+    if (!best || value > best.value) best = { date, value };
   }
-  const average = total.daysWithData ? Math.round(total.steps / total.daysWithData) : null;
-  return { ...total, average, best };
+  const average = daysWithData ? Math.round(total / daysWithData) : null;
+  return { total, daysWithData, average, best };
 }
 
 export function buildBars(
   period: Period,
   start: string,
   end: string,
-  days: Map<string, DayEntry>
+  days: Map<string, DayEntry>,
+  metric: Metric = "steps"
 ): Bar[] {
   const bars: Bar[] = [];
   if (period === "D" || period === "W" || period === "M") {
@@ -160,7 +184,7 @@ export function buildBars(
             ? dayOfMonth % 7 === 1 ? String(dayOfMonth) : ""
             : formatDay(d, { weekday: "short" }),
         name: formatDay(d, { weekday: "short", day: "numeric", month: "short" }),
-        value: days.get(d)?.steps ?? null,
+        value: days.get(d)?.[METRICS[metric].field] ?? null,
       });
     }
     return bars;
@@ -186,7 +210,7 @@ export function buildBars(
         period === "Y"
           ? formatDay(s, { month: "long", year: "numeric" })
           : `${formatDay(s, day)} – ${formatDay(e, day)}`,
-      value: summarize(days, s, e).average,
+      value: summarize(days, s, e, metric).average,
     });
     lastMonth = month;
     s = next;
@@ -197,9 +221,16 @@ export function buildBars(
 export type SyncStatus = "synced" | "behind" | "missing" | "history";
 
 /** How one day in Fit & Lit compares with Google Health. */
-export function syncStatus(date: string, day: DayEntry, today: string): SyncStatus {
+export function syncStatus(
+  date: string,
+  day: DayEntry,
+  today: string,
+  metric: Metric = "steps"
+): SyncStatus {
   if (day.counted) {
-    return day.google && day.google.steps !== day.steps ? "behind" : "synced";
+    // Compared as shown, so a few metres' difference doesn't look like a fault.
+    const { field, format } = METRICS[metric];
+    return day.google && format(day.google[field]) !== format(day[field]) ? "behind" : "synced";
   }
   // Sync covers the last 7 days; anything older is only shown, never scored.
   return date >= addDays(today, -6) ? "missing" : "history";
