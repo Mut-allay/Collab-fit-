@@ -12,6 +12,8 @@ import { usePedometer } from "./usePedometer";
 
 const WEB_URL = String(Constants.expoConfig?.extra?.webUrl);
 const WEB_HOST = new URL(WEB_URL).host;
+// A new address each launch, so the phone never opens an old saved copy.
+const START_URL = `${WEB_URL}/?t=${Date.now()}`;
 
 /** The Fit & Lit web app inside native navigation. */
 export function WebApp() {
@@ -100,7 +102,7 @@ export function WebApp() {
       <StatusBar style={theme === "light" ? "dark" : "light"} />
       <WebView<object>
         ref={web}
-        source={{ uri: WEB_URL }}
+        source={{ uri: START_URL }}
         style={[styles.fill, page]}
         containerStyle={[styles.fill, page]}
         injectedJavaScriptBeforeContentLoaded={WEB_BRIDGE}
