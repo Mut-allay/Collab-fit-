@@ -76,6 +76,7 @@ apps/web/          React frontend (Vite)
 packages/shared/   Shared Zod schemas + TypeScript types
 packages/seeding/  Firestore seeding scripts
 api/               Express server on Render: Google Health OAuth + sync, leaderboard aggregation
+mobile/            Expo Go shell around the web app (own npm install, not in the pnpm workspace; see mobile/README.md)
 ```
 
 ### Frontend (`apps/web/src/`)

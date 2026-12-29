@@ -1,10 +1,12 @@
 import { Outlet } from "react-router-dom";
+import { RunPill } from "@/overhaul/src/routes/RunPage";
 import BottomNav from "./BottomNav";
 
 export default function AppLayout() {
   return (
-    <div className="overhaul dark min-h-screen bg-background text-on-surface selection:bg-primary selection:text-on-primary">
+    <div className="min-h-screen bg-background text-on-surface">
       <Outlet />
+      <RunPill />
       <BottomNav />
     </div>
   );

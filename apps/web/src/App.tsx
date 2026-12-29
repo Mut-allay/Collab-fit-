@@ -67,12 +67,15 @@ const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
+      // Full screen, without the bottom bar.
+      { path: "/run", element: page(() => import("@/overhaul/src/routes/RunPage")) },
+      { path: "/runs/:id", element: page(() => import("@/overhaul/src/routes/RunDetailPage")) },
       {
         element: <AppLayout />,
         children: [
           { path: "/dashboard", element: page(() => import("@/overhaul/src/routes/dashboardRoute")) },
           { path: "/steps", element: page(() => import("@/overhaul/src/routes/StepsPage")) },
-          { path: "/leaderboard", element: page(() => import("@/overhaul/src/routes/leaderboardRoute")) },
+          { path: "/leaderboard", element: page(() => import("@/overhaul/src/routes/RanksPage")) },
           { path: "/profile", element: page(() => import("@/overhaul/src/routes/profileRoute")) },
           { path: "/challenges", element: page(() => import("@/overhaul/src/routes/ChallengesPage")) },
           { path: "/map", element: page(() => import("@/overhaul/src/routes/MapPage")) },
@@ -98,9 +101,9 @@ export default function App() {
         position="top-right"
         toastOptions={{
           style: {
-            background: "#0f0f0f",
-            color: "#ffffff",
-            border: "1px solid rgba(202,253,0,0.25)",
+            background: "rgb(var(--on-surface))",
+            color: "rgb(var(--surface))",
+            border: "none",
             borderRadius: "16px",
             fontFamily: "Manrope, sans-serif",
           },

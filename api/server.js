@@ -26,6 +26,7 @@ import {
   addDays,
 } from './googleHealth.js';
 import { refreshHistory } from './history.js';
+import { METRICS as RANK_METRICS, buildRanks, loadSnapshot } from './ranks.js';
 import express from 'express';
 import cors from 'cors';
 
@@ -723,6 +724,31 @@ function limited(req, res) {
   res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' });
   return true;
 }
+
+// One read of everyone's month serves all callers for a while. It costs a read
+// per person per day of the month, so store it on a schedule if usage grows.
+const RANKS_FRESH_MS = 10 * 60 * 1000;
+let ranksCache = null;
+
+/** The caller's place among everyone, in their team and at work. Body: { metric? } */
+app.post('/api/ranks/me', verifyFirebaseToken, async (req, res) => {
+  try {
+    const metric = req.body?.metric ?? 'steps';
+    if (!RANK_METRICS.includes(metric)) return res.status(400).json({ error: 'Unknown metric' });
+    if (!ranksCache || Date.now() - ranksCache.at > RANKS_FRESH_MS) {
+      const entry = { at: Date.now(), snapshot: loadSnapshot(db) };
+      ranksCache = entry;
+      entry.snapshot.catch(() => {
+        if (ranksCache === entry) ranksCache = null;
+      });
+    }
+    const { at, snapshot } = ranksCache;
+    const data = await snapshot;
+    res.json({ month: data.month, updatedAt: at, metric, ...buildRanks(req.uid, data, metric) });
+  } catch (err) {
+    sendKnownError(res, err, 'Ranks error');
+  }
+});
 
 /** Start a battle for the caller's team. Body: { name, metric, startDate, endDate } */
 app.post('/api/challenges', verifyFirebaseToken, async (req, res) => {

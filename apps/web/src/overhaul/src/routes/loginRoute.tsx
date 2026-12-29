@@ -18,7 +18,7 @@ export default function LoginRoute() {
   }
 
   return (
-    <div className="overhaul dark min-h-screen">
+    <div className="min-h-screen">
       <Login
         onNavigate={onNav}
         onSuccess={() => navigate(postLoginPath(userProfile))}

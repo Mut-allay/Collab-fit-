@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion';
+import Photo from "@/overhaul/src/components/Photo";
+import TopBar from "@/overhaul/src/components/TopBar";
 import { useTeam } from '@/hooks/useTeam';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { Button } from '@/components/ui/button';
@@ -8,7 +10,7 @@ import { TeamMemberList } from '@/components/teams/TeamMemberList';
 import { TeamLeaderControls } from '@/components/teams/TeamLeaderControls';
 import { JoinTeamCard } from '@/components/teams/JoinTeamCard';
 import { TeamJoinCodeCard } from '@/components/teams/TeamJoinCodeCard';
-import { Users, Plus, UserPlus } from 'lucide-react';
+import { Plus, UserPlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function TeamsPage() {
@@ -20,7 +22,7 @@ export default function TeamsPage() {
 
   if (error) {
     return (
-      <div className="overhaul dark min-h-screen bg-background text-on-surface relative flex items-center justify-center">
+      <div className="min-h-screen bg-background text-on-surface relative flex items-center justify-center">
         <div className="relative z-10 w-full max-w-md">
           <Card className="bg-surface-container-low backdrop-blur-sm border-outline-variant/20">
             <CardHeader>
@@ -41,26 +43,19 @@ export default function TeamsPage() {
   // User is not in a team
   if (!team) {
     return (
-      <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
-
-        <div className="relative z-10 max-w-5xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+      <div className="relative min-h-screen bg-background pb-32 text-on-surface">
+        <div className="absolute inset-x-0 top-0 h-[280px]">
+          <Photo name="team" at="50% 30%" className="shade" />
+        </div>
+        <TopBar title="Teams" back="/challenges" overPhoto />
+        <div className="relative z-10 mx-auto max-w-xl px-5 pt-[110px]">
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="text-center mb-8">
-              <Users className="h-16 w-16 text-on-surface-variant mx-auto mb-4" />
-              <h1 className="text-3xl font-bold text-on-surface mb-2 font-headline font-black uppercase tracking-tight">
-                Join a Team
-              </h1>
-              <p className="text-on-surface-variant max-w-2xl mx-auto font-body">
-                Team up with friends and compete in monthly step and calorie challenges. 
-                Create your own team, or join one with a code from its leader.
-              </p>
-            </div>
 
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid gap-3.5">
               <JoinTeamCard />
 
               <Card className="hover:shadow-lg transition-shadow">
@@ -93,7 +88,7 @@ export default function TeamsPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Link to="/invitations">
+                  <Link to="/teams/invitations">
                     <Button variant="outline" className="w-full">
                       View Invitations
                     </Button>
@@ -109,25 +104,20 @@ export default function TeamsPage() {
 
   // User is in a team
   return (
-    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
-
-      <div className="relative z-10 max-w-6xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen bg-background pb-32 text-on-surface">
+      <div className="absolute inset-x-0 top-0 h-[280px]">
+        <Photo name="team" at="50% 30%" className="shade" />
+      </div>
+      <TopBar title="My team" back="/challenges" overPhoto />
+      <div className="relative z-10 mx-auto max-w-xl px-5 pt-[110px]">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-on-surface mb-2 font-headline font-black uppercase tracking-tight">
-              My Team
-            </h1>
-            <p className="text-on-surface-variant font-body">
-              Manage your team and track your progress in the monthly competition.
-            </p>
-          </div>
 
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
+          <div className="grid gap-3.5">
+            <div className="space-y-3.5">
               <TeamCard team={team} />
               <TeamMemberList team={team} />
             </div>
@@ -156,7 +146,7 @@ export default function TeamsPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Link to="/invitations">
+                    <Link to="/teams/invitations">
                       <Button variant="outline" className="w-full">
                         View Invitations
                       </Button>

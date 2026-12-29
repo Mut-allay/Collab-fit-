@@ -1,6 +1,13 @@
 import { motion } from "framer-motion";
 import { Trophy, ArrowRight, Sparkles } from "lucide-react";
-import type { OnboardingMetrics } from "@/overhaul/src/types";
+import type { FitnessGoal, OnboardingMetrics } from "@/overhaul/src/types";
+
+const GOAL_LABELS: Record<FitnessGoal, string> = {
+  "social-competition": "Beating my friends",
+  "general-fitness": "Walking every day",
+  "lose-weight": "Losing weight",
+  "build-muscle": "Building muscle",
+};
 
 interface OnboardingSuccessProps {
   metrics?: OnboardingMetrics;
@@ -39,24 +46,26 @@ export default function OnboardingSuccess({ metrics, name, onComplete }: Onboard
         </div>
 
         <div className="space-y-4">
-          <h1 className="font-headline font-black text-5xl md:text-6xl tracking-tighter text-on-surface">
+          <h1 className="font-headline font-black text-6xl md:text-7xl text-on-surface">
             You're all set, <span className="text-primary-fixed">{name?.trim().split(/\s+/)[0] || "Runner"}</span>!
           </h1>
           <p className="text-on-surface-variant text-xl">
-            Your personalized running journey begins now.
+            Time for your first run.
           </p>
         </div>
 
         {/* Summary Card */}
         <div className="bg-surface-container-low rounded-3xl p-8 text-left space-y-4">
-          <div className="text-sm font-label uppercase tracking-widest text-on-surface-variant">
+          <div className="text-sm font-label text-on-surface-variant">
             Your Profile
           </div>
           <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>Goal</div>
-            <div className="text-right font-medium capitalize">
-              {metrics?.goal?.replace("-", " ") || "General Fitness"}
-            </div>
+            {metrics?.goal ? (
+              <>
+                <div>Goal</div>
+                <div className="text-right font-medium">{GOAL_LABELS[metrics.goal]}</div>
+              </>
+            ) : null}
             <div>Weekly Target</div>
             <div className="text-right font-medium">{metrics?.weeklyGoal || 20} km</div>
             <div>Level</div>
@@ -67,14 +76,12 @@ export default function OnboardingSuccess({ metrics, name, onComplete }: Onboard
         <div className="pt-6">
           <button
             onClick={handleStartJourney}
-            className="w-full py-6 rounded-full bg-kinetic-gradient text-on-primary-fixed font-headline font-black uppercase tracking-[0.5em] text-lg flex items-center justify-center gap-3 group"
+            className="btn w-full"
           >
             Start Training
             <ArrowRight className="group-hover:translate-x-1 transition-transform" />
           </button>
-          <p className="text-on-surface-variant text-xs mt-6">
-            Pro tip: Turn on notifications for the best experience
-          </p>
+          
         </div>
       </motion.div>
     </div>

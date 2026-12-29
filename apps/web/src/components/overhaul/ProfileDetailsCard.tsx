@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Pencil, UserRound } from "lucide-react";
+import BirthDateSelect from "@/components/BirthDateSelect";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   EXPERIENCE_LABELS,
@@ -87,15 +88,15 @@ export default function ProfileDetailsCard() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.05 }}
-      className="bg-surface-container-low rounded-3xl p-8 border border-outline-variant/10 shadow-2xl space-y-6"
+      className="bg-surface-container-low rounded-3xl p-8 border border-outline-variant/10 space-y-6"
       aria-labelledby="profile-details-heading"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <span className="font-label text-[10px] uppercase tracking-[0.25em] text-on-surface-variant font-bold">
+          <span className="font-label text-[13px] text-on-surface-variant font-bold">
             About you
           </span>
-          <h2 id="profile-details-heading" className="font-headline text-2xl font-black mt-1 text-on-surface">
+          <h2 id="profile-details-heading" className="font-headline text-3xl font-black mt-1 text-on-surface">
             Your details
           </h2>
           <p className="text-on-surface-variant font-body text-sm mt-2">
@@ -122,7 +123,7 @@ export default function ProfileDetailsCard() {
           <button
             type="button"
             onClick={startEditing}
-            className="inline-flex items-center gap-2 bg-surface-container-highest text-on-surface font-label font-bold px-5 py-3 rounded-xl text-xs uppercase tracking-widest border border-outline-variant/20 hover:bg-surface-bright transition-colors"
+            className="inline-flex items-center gap-2 bg-surface-container-highest text-on-surface font-label font-bold px-5 py-3 rounded-xl text-xs border border-outline-variant/20 hover:bg-surface-bright transition-colors"
           >
             <Pencil className="w-4 h-4" />
             Edit details
@@ -146,15 +147,13 @@ export default function ProfileDetailsCard() {
               </select>
             </div>
             <div>
-              <label htmlFor="pd-dob" className={labelCls}>Date of birth</label>
-              <input
-                id="pd-dob"
-                type="date"
+              <p className={labelCls}>Date of birth</p>
+              <BirthDateSelect
                 value={form.dateOfBirth}
-                onChange={(e) => set("dateOfBirth", e.target.value)}
-                className={inputCls}
-                aria-invalid={Boolean(errors.dateOfBirth)}
-                aria-describedby={errors.dateOfBirth ? "dateOfBirth-error" : undefined}
+                onChange={(dateOfBirth) => set("dateOfBirth", dateOfBirth)}
+                selectClassName={inputCls}
+                invalid={Boolean(errors.dateOfBirth)}
+                describedBy={errors.dateOfBirth ? "dateOfBirth-error" : undefined}
               />
               {fieldError("dateOfBirth")}
             </div>
@@ -239,7 +238,7 @@ export default function ProfileDetailsCard() {
             <button
               type="submit"
               disabled={saving}
-              className="bg-kinetic-gradient text-on-primary-fixed font-headline font-black px-6 py-3 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-primary/20 active:scale-95 transition-transform disabled:opacity-60"
+              className="bg-kinetic-gradient text-on-primary-fixed font-headline font-black px-6 py-3 rounded-xl text-lg shadow-lg active:scale-95 transition-transform disabled:opacity-60"
             >
               {saving ? "Saving…" : "Save"}
             </button>
@@ -247,7 +246,7 @@ export default function ProfileDetailsCard() {
               type="button"
               onClick={() => setEditing(false)}
               disabled={saving}
-              className="font-label font-bold px-5 py-3 rounded-xl text-xs uppercase tracking-widest text-on-surface-variant border border-outline-variant/20 hover:bg-surface-container-highest transition-colors"
+              className="font-label font-bold px-5 py-3 rounded-xl text-xs text-on-surface-variant border border-outline-variant/20 hover:bg-surface-container-highest transition-colors"
             >
               Cancel
             </button>

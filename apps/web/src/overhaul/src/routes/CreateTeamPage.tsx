@@ -1,15 +1,10 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useTeam } from '@/hooks/useTeam';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Users } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { fieldCls, fieldLabelCls } from "@/overhaul/src/components/AuthSheet";
+import Photo from "@/overhaul/src/components/Photo";
+import TopBar from "@/overhaul/src/components/TopBar";
 
 export default function CreateTeamPage() {
   const navigate = useNavigate();
@@ -64,107 +59,43 @@ export default function CreateTeamPage() {
   }
 
   return (
-    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
-
-      <div className="relative z-10 max-w-2xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-        >
-          <div className="mb-8">
-            <Link 
-              to="/teams" 
-              className="inline-flex items-center gap-2 text-sm text-on-surface-variant hover:text-on-surface mb-4"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to Teams
-            </Link>
-            
-            <div className="flex items-center gap-3 mb-2">
-              <Users className="h-8 w-8 text-primary" />
-              <h1 className="text-3xl font-bold text-on-surface font-headline font-black uppercase tracking-tight">
-                Create New Team
-              </h1>
-            </div>
-            <p className="text-on-surface-variant font-body">
-              Start your own team and invite friends to compete in monthly challenges.
-            </p>
-          </div>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Team Details</CardTitle>
-              <CardDescription>
-                Choose a name and description for your team. You can always edit these later.
-              </CardDescription>
-            </CardHeader>
-            
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                  <Label htmlFor="name">Team Name *</Label>
-                  <Input
-                    id="name"
-                    type="text"
-                    value={formData.name}
-                    onChange={(e) => handleInputChange('name', e.target.value)}
-                    placeholder="Enter team name"
-                    maxLength={100}
-                    disabled={isLoading}
-                    className="mt-1"
-                  />
-                  <p className="text-sm text-on-surface-variant mt-1">
-                    {formData.name.length}/100 characters
-                  </p>
-                </div>
-
-                <div>
-                  <Label htmlFor="description">Description (Optional)</Label>
-                  <Textarea
-                    id="description"
-                    value={formData.description}
-                    onChange={(e) => handleInputChange('description', e.target.value)}
-                    placeholder="Describe your team's goals or motivation..."
-                    maxLength={500}
-                    disabled={isLoading}
-                    className="mt-1"
-                    rows={3}
-                  />
-                  <p className="text-sm text-on-surface-variant mt-1">
-                    {formData.description.length}/500 characters
-                  </p>
-                </div>
-
-                {(error || formError) && (
-                  <div className="rounded-md bg-error/10 p-3 text-sm text-error">
-                    {error || formError}
-                  </div>
-                )}
-
-                <div className="flex gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => navigate('/teams')}
-                    disabled={isLoading}
-                    className="flex-1"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={isLoading || !formData.name.trim()}
-                    className="flex-1"
-                  >
-                    {isLoading ? 'Creating...' : 'Create Team'}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        </motion.div>
+    <div className="relative min-h-screen bg-surface-container-low pb-32 text-on-surface">
+      <div className="absolute inset-x-0 top-0 h-[420px]">
+        <Photo name="team" at="50% 30%" move="in" className="shade-top" />
       </div>
+      <TopBar title="New team" back="/teams" overPhoto />
+      <main className="sheet mx-auto mt-[270px] max-w-xl">
+        <h1 className="font-headline text-[42px]">Bring your people</h1>
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <label className={fieldLabelCls}>
+            Team name
+            <input
+              value={formData.name}
+              onChange={(e) => handleInputChange("name", e.target.value)}
+              placeholder="Sunday Striders"
+              maxLength={100}
+              required
+              className={fieldCls}
+            />
+          </label>
+          <label className={fieldLabelCls}>
+            What are you about? (optional)
+            <textarea
+              value={formData.description}
+              onChange={(e) => handleInputChange("description", e.target.value)}
+              placeholder="Easy runs, loud laughs"
+              maxLength={500}
+              rows={2}
+              className={`${fieldCls} resize-none`}
+            />
+          </label>
+          {error || formError ? <p className="text-sm font-bold text-error">{error || formError}</p> : null}
+          <button type="submit" disabled={!formData.name.trim()} className="btn w-full">
+            Create team
+          </button>
+          <p className="text-center text-sm text-on-surface-variant">You'll get a code to share with friends.</p>
+        </form>
+      </main>
     </div>
   );
 }
