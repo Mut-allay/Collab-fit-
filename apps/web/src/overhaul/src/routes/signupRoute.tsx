@@ -18,7 +18,7 @@ export default function SignupRoute() {
   }
 
   return (
-    <div className="overhaul dark min-h-screen">
+    <div className="min-h-screen">
       <SignUp
         onNavigate={onNav}
         onSuccess={() => navigate("/onboarding")}

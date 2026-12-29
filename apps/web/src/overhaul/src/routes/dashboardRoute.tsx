@@ -1,15 +1,12 @@
 import { useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { DashboardShell } from "@/overhaul/src/components/DashboardShell";
 import { useAuth } from "@/contexts/AuthContext";
-import { createOverhaulNavigate } from "@/lib/overhaulNavigate";
 import { connectErrorMessage } from "@/lib/googleFitService";
 
 export default function DashboardRoute() {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const onNav = createOverhaulNavigate(navigate);
   const { updateUserProfile } = useAuth();
 
   useEffect(() => {
@@ -27,5 +24,5 @@ export default function DashboardRoute() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <DashboardShell onNavigate={onNav} />;
+  return <DashboardShell />;
 }

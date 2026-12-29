@@ -5,80 +5,98 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Stitch / overhaul screens: align shadcn HSL tokens with kinetic palette */
-.overhaul {
-  --background: 220 20% 6%;
-  --foreground: 220 10% 98%;
-  --card: 220 18% 8%;
-  --card-foreground: 220 10% 98%;
-  --primary: 72 100% 88%;
-  --primary-foreground: 222 47% 11%;
-  --secondary: 54 76% 62%;
-  --secondary-foreground: 222 47% 11%;
-  --muted: 217 15% 16%;
-  --muted-foreground: 220 8% 70%;
-  --accent: 217 15% 16%;
-  --accent-foreground: 220 10% 98%;
-  --border: 220 12% 18%;
-  --input: 220 12% 18%;
-  --ring: 72 100% 70%;
+/* Theme colours. index.html sets .dark or .light on <html> before first paint;
+   src/lib/theme.ts changes it. The rgb triples feed tailwind.config.js. */
+html.overhaul {
+  color-scheme: dark;
+  --background: 200 11% 5%;
+  --foreground: 120 12% 97%;
+  --card: 195 8% 10%;
+  --card-foreground: 120 12% 97%;
+  --popover: 195 8% 10%;
+  --popover-foreground: 120 12% 97%;
+  --primary: 72 100% 50%;
+  --primary-foreground: 75 100% 6%;
+  --secondary: 193 81% 65%;
+  --secondary-foreground: 200 40% 8%;
+  --muted: 195 7% 15%;
+  --muted-foreground: 146 4% 68%;
+  --accent: 195 7% 15%;
+  --accent-foreground: 120 12% 97%;
+  --destructive: 11 100% 66%;
+  --destructive-foreground: 9 100% 8%;
+  --border: 190 7% 18%;
+  --input: 190 7% 18%;
+  --ring: 193 81% 65%;
+  --radius: 1rem;
+
+  --surface: 12 14 15;
+  --surface-dim: 12 14 15;
+  --surface-container-lowest: 8 10 11;
+  --surface-container-low: 23 26 27;
+  --surface-container: 29 33 34;
+  --surface-container-high: 32 36 37;
+  --surface-container-highest: 40 45 46;
+  --surface-bright: 48 54 55;
+  --surface-variant: 58 65 66;
+  --on-surface: 246 248 246;
+  --on-background: 246 248 246;
+  --on-surface-variant: 169 176 172;
+  --outline: 116 125 121;
+  --outline-variant: 116 125 121;
+  --error: 255 115 81;
+  --on-error: 45 9 0;
+  --lime-text: 202 253 0;
+  --btn: 202 253 0;
+  --on-primary-fixed: 24 32 0;
+  --steps: 202 253 0;
+  --nav: 27 31 32;
+  --glass: 20 24 25;
 }
+html.overhaul.light {
+  color-scheme: light;
+  --background: 140 7% 92%;
+  --foreground: 160 9% 7%;
+  --card: 0 0% 100%;
+  --card-foreground: 160 9% 7%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 160 9% 7%;
+  --primary: 160 9% 7%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 193 78% 32%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 135 7% 88%;
+  --muted-foreground: 150 4% 36%;
+  --accent: 135 7% 88%;
+  --accent-foreground: 160 9% 7%;
+  --destructive: 12 76% 41%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 144 7% 84%;
+  --input: 144 6% 78%;
+  --ring: 193 78% 32%;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%; /* FitSpark orange */
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-  }
+  --surface: 233 236 234;
+  --surface-dim: 223 227 224;
+  --surface-container-lowest: 233 236 234;
+  --surface-container-low: 255 255 255;
+  --surface-container: 246 247 246;
+  --surface-container-high: 239 241 239;
+  --surface-container-highest: 226 230 227;
+  --surface-bright: 214 219 215;
+  --surface-variant: 201 207 203;
+  --on-surface: 16 19 18;
+  --on-background: 16 19 18;
+  --on-surface-variant: 84 91 87;
+  --outline: 116 125 121;
+  --outline-variant: 116 125 121;
+  --error: 194 57 22;
+  --on-error: 255 255 255;
+  --lime-text: 70 92 0;
+  --btn: 16 19 18;
+  --on-primary-fixed: 255 255 255;
+  --steps: 143 184 0;
+  --nav: 255 255 255;
+  --glass: 255 255 255;
 }
 
 @layer base {
@@ -108,7 +126,7 @@
 
 @layer utilities {
   .bg-kinetic-gradient {
-    background: linear-gradient(135deg, #f3ffca 0%, #cafd00 100%);
+    background-color: rgb(var(--btn));
   }
 
   /* Mobile-specific improvements */
@@ -126,5 +144,163 @@
       min-height: 44px;
       min-width: 44px;
     }
+  }
+}
+
+/* ─── Shared look ──────────────────────────────────────────────────────────── */
+@layer components {
+  .font-headline {
+    font-style: italic;
+    font-weight: 800;
+    line-height: 1.05;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-headline text-2xl;
+    background-color: rgb(var(--btn));
+    color: rgb(var(--on-primary-fixed));
+    transition: transform 0.12s;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+  }
+  .btn-lime {
+    background-color: #cafd00;
+    color: #182000;
+  }
+  .btn-soft {
+    background-color: rgb(var(--surface-container-highest));
+    color: rgb(var(--on-surface));
+  }
+  .btn-glass {
+    background-color: rgb(255 255 255 / 0.18);
+    color: #fff;
+    backdrop-filter: blur(14px);
+  }
+  .glass {
+    background-color: rgb(var(--glass) / 0.78);
+    backdrop-filter: blur(24px) saturate(1.4);
+  }
+  .tile {
+    @apply rounded-[26px] bg-surface-container-low p-5;
+  }
+  /* Rises over the bottom of a photo. */
+  .sheet {
+    @apply relative z-10 rounded-t-[30px] bg-surface-container-low px-5 pt-7 pb-10;
+  }
+  .bg-steps {
+    background-color: rgb(var(--steps));
+  }
+  .border-steps {
+    border-color: rgb(var(--steps));
+  }
+  .text-steps {
+    color: rgb(var(--steps));
+  }
+
+  /* Photos: warm grade, slow camera move, and drifting sunlight. */
+  .photo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: #1b1713;
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(0.2) saturate(1.3) contrast(1.05) brightness(1.02);
+    animation: photo-pan 15s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .photo-in img {
+    animation-name: photo-push;
+  }
+  .photo-back img {
+    animation-direction: alternate-reverse;
+    animation-duration: 18s;
+  }
+  .photo::after {
+    content: "";
+    position: absolute;
+    inset: -30%;
+    background: radial-gradient(circle at 50% 40%, rgb(255 170 80 / 0.55), rgb(255 120 50 / 0.16) 34%, transparent 62%);
+    mix-blend-mode: soft-light;
+    animation: photo-sun 11s ease-in-out infinite alternate;
+  }
+  .shade::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(rgb(8 10 11 / 0.55), transparent 7rem),
+      linear-gradient(to bottom, rgb(8 10 11 / 0.35), rgb(8 10 11 / 0.08) 38%, rgb(8 10 11 / 0.82));
+  }
+  .shade-top::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 11rem;
+    z-index: 1;
+    background: linear-gradient(rgb(8 10 11 / 0.68), transparent);
+  }
+
+  .vs-a {
+    clip-path: polygon(0 0, 64% 0, 36% 100%, 0 100%);
+  }
+  .vs-b {
+    clip-path: polygon(64% 0, 100% 0, 100% 100%, 36% 100%);
+  }
+  .vs-slash {
+    clip-path: polygon(63.2% 0, 64.8% 0, 36.8% 100%, 35.2% 100%);
+    background: #cafd00;
+  }
+
+  .road-type {
+    perspective: 420px;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 0.8;
+    color: #f4f1ea;
+  }
+  .road-type span {
+    display: block;
+    transform: rotateX(38deg);
+    transform-origin: 50% 100%;
+  }
+}
+
+@keyframes photo-pan {
+  from {
+    transform: scale(1.06) translate3d(-2.4%, 0, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(3%, -1.6%, 0);
+  }
+}
+@keyframes photo-push {
+  from {
+    transform: scale(1.02) translate3d(0, 1%, 0);
+  }
+  to {
+    transform: scale(1.22) translate3d(0, -2%, 0);
+  }
+}
+@keyframes photo-sun {
+  from {
+    transform: translate3d(-26%, -8%, 0);
+  }
+  to {
+    transform: translate3d(26%, 10%, 0) scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo img,
+  .photo::after {
+    animation: none;
   }
 }

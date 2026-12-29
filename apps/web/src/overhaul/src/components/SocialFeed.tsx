@@ -137,7 +137,7 @@ export default function SocialFeed({ onNavigate }: SocialFeedProps) {
               alt="Profile"
             />
           </button>
-          <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed">
+          <h1 className="font-headline font-black text-3xl italic text-primary-fixed">
             Fit &amp; Lit
           </h1>
         </div>
@@ -151,19 +151,19 @@ export default function SocialFeed({ onNavigate }: SocialFeedProps) {
         <div className="flex p-1.5 bg-surface-container-low rounded-[1.5rem] sticky top-24 z-40 shadow-xl border border-outline-variant/10">
           <button
             onClick={() => setActiveTab("team")}
-            className={`flex-1 py-4 text-xs font-black font-headline uppercase tracking-widest rounded-xl transition-all ${activeTab === 'team' ? 'bg-surface-container-highest text-primary-fixed shadow-lg' : 'text-on-surface-variant hover:text-on-surface'}`}
+            className={`flex-1 py-4 text-lg font-black font-headline rounded-xl transition-all ${activeTab === 'team' ? 'bg-surface-container-highest text-primary-fixed shadow-lg' : 'text-on-surface-variant hover:text-on-surface'}`}
           >
             Team Chat
           </button>
           <button
             onClick={() => setActiveTab("clubs")}
-            className={`flex-1 py-4 text-xs font-black font-headline uppercase tracking-widest rounded-xl transition-all ${activeTab === 'clubs' ? 'bg-surface-container-highest text-primary-fixed shadow-lg' : 'text-on-surface-variant hover:text-on-surface'}`}
+            className={`flex-1 py-4 text-lg font-black font-headline rounded-xl transition-all ${activeTab === 'clubs' ? 'bg-surface-container-highest text-primary-fixed shadow-lg' : 'text-on-surface-variant hover:text-on-surface'}`}
           >
             Clubs
           </button>
           <button
             onClick={() => setActiveTab("global")}
-            className={`flex-1 py-4 text-xs font-black font-headline uppercase tracking-widest rounded-xl transition-all ${activeTab === 'global' ? 'bg-surface-container-highest text-primary-fixed shadow-lg' : 'text-on-surface-variant hover:text-on-surface'}`}
+            className={`flex-1 py-4 text-lg font-black font-headline rounded-xl transition-all ${activeTab === 'global' ? 'bg-surface-container-highest text-primary-fixed shadow-lg' : 'text-on-surface-variant hover:text-on-surface'}`}
           >
             Global Feed
           </button>
@@ -172,7 +172,7 @@ export default function SocialFeed({ onNavigate }: SocialFeedProps) {
         {/* Content */}
         <div className="space-y-8">
           <div className="flex items-center justify-center">
-            <span className="text-[10px] font-black font-label uppercase tracking-[0.3em] text-on-surface-variant bg-surface-container-low border border-outline-variant/10 px-6 py-2 rounded-full shadow-sm">
+            <span className="text-[13px] font-black font-label text-on-surface-variant bg-surface-container-low border border-outline-variant/10 px-6 py-2 rounded-full shadow-sm">
               Today's Activity
             </span>
           </div>
@@ -235,18 +235,18 @@ export default function SocialFeed({ onNavigate }: SocialFeedProps) {
                           <img className="w-full h-full object-cover" src={msg.avatar} alt={msg.user} />
                         </div>
                         <div className={`space-y-2 flex flex-col ${msg.isSelf ? 'items-end' : 'items-start'}`}>
-                          <p className="text-[10px] font-black font-label text-on-surface-variant uppercase tracking-widest px-1">
-                            {msg.isSelf ? 'YOU' : msg.user}
+ <p className="text-[10px] font-black font-label text-on-surface-variant px-1">
+ {msg.isSelf ? 'YOU' : msg.user}
                           </p>
                           <div className={`px-5 py-4 rounded-[1.5rem] shadow-xl transition-all ${msg.isSelf ? 'bg-kinetic-gradient text-on-primary-fixed rounded-br-none shadow-primary/20 hover:scale-[1.02]' : 'bg-surface-container-high rounded-bl-none border border-outline-variant/5'}`}>
-                            {msg.isStats ? (
-                              <div className="space-y-4">
-                                <p className="text-sm font-bold leading-relaxed italic opacity-80 decoration-primary-container/30 underline underline-offset-4">"{msg.text}"</p>
-                                <div className="grid grid-cols-2 gap-4">
-                                  {msg.stats?.map((stat, sidx) => (
-                                    <div key={sidx} className="bg-background/40 backdrop-blur-sm p-3 rounded-xl border border-outline-variant/10">
-                                      <p className="text-[9px] font-black text-on-surface-variant uppercase tracking-widest leading-none mb-1">{stat.label}</p>
-                                      <p className={`text-xl font-headline font-black italic tracking-tight ${stat.color || 'text-on-surface'}`}>
+ {msg.isStats ? (
+ <div className="space-y-4">
+ <p className="text-sm font-bold leading-relaxed italic opacity-80 decoration-primary-container/30 underline underline-offset-4">"{msg.text}"</p>
+ <div className="grid grid-cols-2 gap-4">
+ {msg.stats?.map((stat, sidx) => (
+ <div key={sidx} className="bg-background/40 backdrop-blur-sm p-3 rounded-xl border border-outline-variant/10">
+ <p className="text-[9px] font-black text-on-surface-variant leading-none mb-1">{stat.label}</p>
+ <p className={`text-xl font-headline font-black italic ${stat.color || 'text-on-surface'}`}>
                                         {stat.value}
                                         <span className="text-[10px] ml-1 font-black opacity-40 italic">{stat.unit}</span>
                                       </p>

@@ -15,7 +15,7 @@ export default function ProtectedRoute({ onboardingGuard = true }: Props) {
     return (
       <div className="min-h-screen bg-background text-on-surface grid place-items-center px-6">
         <div className="rounded-3xl border border-outline-variant/20 bg-surface-container-high p-8 text-center shadow-lg">
-          <p className="font-headline text-xl font-black tracking-tight text-primary">Loading session…</p>
+          <p className="font-headline text-2xl font-black text-primary">Loading session…</p>
         </div>
       </div>
     );

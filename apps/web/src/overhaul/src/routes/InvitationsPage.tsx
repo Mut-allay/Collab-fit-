@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import TopBar from '@/overhaul/src/components/TopBar';
 import { useTeam } from '@/hooks/useTeam';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { Button } from '@/components/ui/button';
@@ -19,25 +20,14 @@ export default function InvitationsPage() {
   }
 
   return (
-    <div className="overhaul dark min-h-screen bg-background text-on-surface relative">
-
-      <div className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background pb-32 text-on-surface">
+      <TopBar title="Invitations" back="/teams" />
+      <div className="mx-auto max-w-xl px-5">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <Mail className="h-8 w-8 text-primary" />
-              <h1 className="text-3xl font-bold text-on-surface font-headline font-black uppercase tracking-tight">
-                Team Invitations
-              </h1>
-            </div>
-            <p className="text-on-surface-variant font-body">
-              Manage your pending team invitations.
-            </p>
-          </div>
 
           {error && (
             <div className="rounded-md bg-error/10 p-4 text-error mb-6">

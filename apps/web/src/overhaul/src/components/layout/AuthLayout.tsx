@@ -6,7 +6,7 @@ import { Outlet } from "react-router-dom";
  */
 export default function AuthLayout() {
   return (
-    <div className="overhaul dark min-h-screen bg-background text-on-surface selection:bg-primary selection:text-on-primary">
+    <div className="min-h-screen bg-background text-on-surface selection:bg-primary selection:text-on-primary">
       <Outlet />
     </div>
   );

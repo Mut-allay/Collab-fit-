@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   MapContainer,
-  TileLayer,
   Polyline,
   CircleMarker,
   useMap,
@@ -15,6 +14,7 @@ import {
   AlertTriangle,
   Crosshair,
   Loader2,
+  Play,
   Route,
   ShieldCheck,
   Trash2,
@@ -23,6 +23,11 @@ import {
   ChevronUp,
   ChevronDown,
 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useTheme } from "@/lib/theme";
+import { useActiveRun } from "@/store/runStore";
+import TopBar from "@/overhaul/src/components/TopBar";
+import { CentreOnce, MapCredit, MapTiles, TrailLine } from "@/overhaul/src/components/TrailMap";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   HAZARD_CATEGORIES,
@@ -51,14 +56,7 @@ import {
 type Mode = "browse" | "draw" | "flag";
 type Selection = { kind: "trail"; id: string } | { kind: "hazard"; id: string } | null;
 
-// CARTO needs a (free) key; without one it stamps "API KEY REQUIRED" on the map.
-const CARTO_KEY = import.meta.env.VITE_CARTO_API_KEY as string | undefined;
-const TILE_URL =
-  "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png" +
-  (CARTO_KEY ? `?key=${encodeURIComponent(CARTO_KEY)}` : "");
-
 const WORLD_CENTER: [number, number] = [20, 0];
-const LIME = "#cafd00";
 const DANGER = "#ff7351";
 const TRAIL_GREY = "#a0a7b5";
 
@@ -126,6 +124,10 @@ export default function MapPage() {
   const { currentUser, userProfile } = useAuth();
   const uid = currentUser?.uid ?? "";
   const myName = userProfile?.displayName || currentUser?.displayName || "A runner";
+
+  // Lime disappears on the light map, so safe trails are dark there.
+  const LIME = useTheme() === "light" ? "#101312" : "#cafd00";
+  const run = useActiveRun(uid);
 
   const [trails, setTrails] = useState<Trail[]>([]);
   const [hazards, setHazards] = useState<Hazard[]>([]);
@@ -236,30 +238,7 @@ export default function MapPage() {
 
   return (
     <div className="h-[100dvh] flex flex-col bg-background text-on-surface font-body overflow-hidden">
-      {/* Top Bar */}
-      <header className="shrink-0 z-20 bg-background/80 backdrop-blur-2xl flex justify-between items-center px-6 h-20 border-b border-outline-variant/10">
-        <div>
-          <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed leading-none">
-            Trail Map
-          </h1>
-          <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mt-1">
-            {trails.length} trails · {hazards.length} danger spots
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setSafeOnly((v) => !v)}
-          aria-pressed={safeOnly}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full font-label text-[10px] font-bold uppercase tracking-widest border transition-colors ${
-            safeOnly
-              ? "bg-primary-container text-on-primary-container border-transparent"
-              : "bg-surface-container-high text-on-surface-variant border-outline-variant/20"
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          Safe only
-        </button>
-      </header>
+      <TopBar title="Trails" />
 
       <main className="relative flex-1 min-h-0 isolate">
         {/* Map */}
@@ -272,13 +251,9 @@ export default function MapPage() {
             zoomControl={false}
             attributionControl={false}
             className="w-full h-full bg-surface-container-lowest"
-            style={{ background: "#0e0e0e" }}
+            style={{ background: "rgb(var(--surface-container-highest))" }}
           >
-            <TileLayer
-              url={TILE_URL}
-              subdomains="abcd"
-              maxZoom={19}
-            />
+            <MapTiles />
             <MapClicks onClick={handleMapClick} />
             <TrackCenter onMove={setCenter} />
             <FlyTo target={flyTarget} />
@@ -329,7 +304,7 @@ export default function MapPage() {
                 interactive={false}
                 center={[p.lat, p.lng]}
                 radius={i === 0 ? 7 : 5}
-                pathOptions={{ color: LIME, fillColor: i === 0 ? LIME : "#0e0e0e", fillOpacity: 1, weight: 2 }}
+                pathOptions={{ color: LIME, fillColor: i === 0 ? LIME : "#ffffff", fillOpacity: 1, weight: 2 }}
               />
             ))}
 
@@ -342,7 +317,10 @@ export default function MapPage() {
               />
             )}
 
-            {me && (
+            {run ? <TrailLine points={run.points} live /> : null}
+            {run ? <CentreOnce at={run.points[run.points.length - 1]} /> : null}
+
+            {me && !run?.points.length && (
               <CircleMarker
                 interactive={false}
                 center={[me.lat, me.lng]}
@@ -359,8 +337,8 @@ export default function MapPage() {
             <button
               type="button"
               onClick={() => switchMode("draw")}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-headline font-black text-xs uppercase tracking-widest shadow-lg transition-all ${
-                mode === "draw"
+ className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-headline font-black text-lg shadow-lg transition-all ${
+ mode === "draw"
                   ? "bg-kinetic-gradient text-on-primary-fixed"
                   : "bg-surface-container-high/90 backdrop-blur-md text-on-surface"
               }`}
@@ -371,14 +349,25 @@ export default function MapPage() {
             <button
               type="button"
               onClick={() => switchMode("flag")}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-headline font-black text-xs uppercase tracking-widest shadow-lg transition-all ${
-                mode === "flag"
+ className={`flex-1 flex items-center justify-center gap-2 py-3 rounded-2xl font-headline font-black text-lg shadow-lg transition-all ${
+ mode === "flag"
                   ? "bg-error text-on-error"
                   : "bg-surface-container-high/90 backdrop-blur-md text-on-surface"
               }`}
             >
               <AlertTriangle className="w-4 h-4" />
               {mode === "flag" ? "Tap the spot…" : "Pin danger"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSafeOnly((v) => !v)}
+              aria-pressed={safeOnly}
+              aria-label="Show safe trails only"
+              className={`grid w-14 shrink-0 place-items-center rounded-2xl shadow-lg ${
+                safeOnly ? "bg-primary-container text-on-primary-container" : "bg-surface-container-high/90 text-on-surface backdrop-blur-md"
+              }`}
+            >
+              <ShieldCheck className="h-5 w-5" />
             </button>
           </div>
 
@@ -396,7 +385,7 @@ export default function MapPage() {
           type="button"
           onClick={() => locate()}
           aria-label="Show my location"
-          className="absolute right-4 bottom-[200px] z-[500] w-12 h-12 rounded-2xl bg-surface-container-high/95 backdrop-blur-md shadow-xl flex items-center justify-center text-primary"
+          className="absolute right-4 bottom-[270px] z-[500] w-12 h-12 rounded-2xl bg-surface-container-high/95 backdrop-blur-md shadow-xl flex items-center justify-center text-primary"
         >
           {locating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Crosshair className="w-5 h-5" />}
         </button>
@@ -405,30 +394,27 @@ export default function MapPage() {
         {/* Bottom sheet */}
         <div className="absolute bottom-0 left-0 right-0 z-[500] pb-[104px] pointer-events-none">
           <div className="max-w-3xl mx-auto px-4 pointer-events-auto">
-            <p className="text-right text-[9px] text-on-surface-variant/70 mb-1 pr-2">
-              Map ©{" "}
-              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="underline">
-                OpenStreetMap
-              </a>{" "}
-              contributors ©{" "}
-              <a href="https://carto.com/attributions" target="_blank" rel="noreferrer" className="underline">
-                CARTO
-              </a>
-            </p>
+            {mode === "browse" && !selection ? (
+              <Link to="/run" className="btn btn-lime mb-2 w-full shadow-xl">
+                <Play className="h-5 w-5 fill-current" aria-hidden />
+                {run ? "Back to your run" : "Start a run"}
+              </Link>
+            ) : null}
+            <MapCredit className="mb-1 pr-2 text-right" />
           <AnimatePresence>
             {mode === "draw" && !showSave && (
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="bg-surface-container-high/95 backdrop-blur-xl rounded-2xl p-4 shadow-2xl border border-outline-variant/10"
+                className="bg-surface-container-high/95 backdrop-blur-xl rounded-2xl p-4 shadow-lg border border-outline-variant/10"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <p className="font-headline font-black text-lg leading-none">
                       {formatDistance(draftLength)}
                     </p>
-                    <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mt-1">
+                    <p className="font-label text-[10px] text-on-surface-variant mt-1">
                       {draft.length === 0
                         ? "Tap the map to plot your route"
                         : `${draft.length} point${draft.length === 1 ? "" : "s"}`}
@@ -448,7 +434,7 @@ export default function MapPage() {
                       type="button"
                       disabled={draft.length < 2}
                       onClick={() => setShowSave(true)}
-                      className="px-5 h-10 rounded-xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black text-xs uppercase tracking-widest disabled:opacity-40"
+                      className="px-5 h-10 rounded-xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black text-xs disabled:opacity-40"
                     >
                       Save
                     </button>
@@ -489,7 +475,7 @@ export default function MapPage() {
             )}
           </AnimatePresence>
             {mode === "flag" && !pendingHazard && (
-              <div className="bg-surface-container-high/95 backdrop-blur-xl rounded-2xl p-4 shadow-2xl border border-error/30 text-sm">
+              <div className="bg-surface-container-high/95 backdrop-blur-xl rounded-2xl p-4 shadow-lg border border-error/30 text-sm">
                 <span className="font-bold text-error">Tap the map</span> where the danger is — a dark stretch,
                 a risky crossing, a spot where runners get harassed.
               </div>
@@ -507,17 +493,17 @@ export default function MapPage() {
                 onClose={() => setSelection(null)}
               />
             ) : (
-              <div className="bg-surface-container-low/95 backdrop-blur-2xl rounded-3xl border border-outline-variant/10 shadow-[0_-20px_50px_rgba(0,0,0,0.5)]">
+              <div className="bg-surface-container-low/95 backdrop-blur-2xl rounded-3xl border border-outline-variant/10 shadow-xl">
                 <button
                   type="button"
                   onClick={() => setSheetOpen((v) => !v)}
                   className="w-full flex items-center justify-between px-6 py-4"
                 >
                   <div className="text-left">
-                    <p className="text-[10px] font-black tracking-[0.3em] text-primary-container uppercase">
+                    <p className="text-[10px] font-black text-primary-container ">
                       {me ? "Near you" : "In view"}
                     </p>
-                    <h2 className="text-xl font-headline font-black tracking-tight italic uppercase">
+                    <h2 className="text-xl font-headline font-black italic ">
                       {safeOnly ? "Safe trails" : "Jogging trails"}
                     </h2>
                   </div>
@@ -551,8 +537,8 @@ export default function MapPage() {
                               {isSafe ? <ShieldCheck className="w-5 h-5" /> : <Route className="w-5 h-5" />}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-headline font-black uppercase italic truncate">{trail.name}</p>
-                              <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant">
+                              <p className="font-headline font-black italic truncate">{trail.name}</p>
+                              <p className="font-label text-[10px] text-on-surface-variant">
                                 {formatDistance(trail.distanceMeters)} · {away < 100 ? "right here" : `${formatDistance(away)} away`}
                               </p>
                             </div>
@@ -579,7 +565,7 @@ export default function MapPage() {
 // ─── Panels ──────────────────────────────────────────────────────────────────
 
 const panelClass =
-  "pointer-events-auto bg-surface-container-high/95 backdrop-blur-xl rounded-2xl p-5 shadow-2xl border";
+  "pointer-events-auto bg-surface-container-high/95 backdrop-blur-xl rounded-2xl p-5 shadow-lg border";
 const fieldClass =
   "w-full bg-surface-container rounded-xl px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/60 border border-outline-variant/10 focus:outline-none focus:ring-2 focus:ring-primary-container";
 
@@ -621,7 +607,7 @@ function SaveTrailPanel({
       className={`${panelClass} border-primary-container/20 space-y-3`}
     >
       <div className="flex justify-between items-center">
-        <p className="font-headline font-black text-xs uppercase tracking-widest text-primary">
+        <p className="font-headline font-black text-xs text-primary">
           Save trail · {formatDistance(pathLengthMeters(points))}
         </p>
         <button type="button" onClick={onCancel} aria-label="Back to drawing" className="text-on-surface-variant">
@@ -664,7 +650,7 @@ function SaveTrailPanel({
       <button
         type="submit"
         disabled={saving}
-        className="w-full h-11 rounded-xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black text-xs uppercase tracking-widest disabled:opacity-60 inline-flex items-center justify-center gap-2"
+        className="w-full h-11 rounded-xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black text-xs disabled:opacity-60 inline-flex items-center justify-center gap-2"
       >
         {saving && <Loader2 className="w-4 h-4 animate-spin" />}
         Publish trail
@@ -707,7 +693,7 @@ function FlagHazardPanel({
       className={`${panelClass} border-error/30 space-y-3`}
     >
       <div className="flex justify-between items-center">
-        <p className="font-headline font-black text-xs uppercase tracking-widest text-error">
+        <p className="font-headline font-black text-xs text-error">
           What's dangerous here?
         </p>
         <button type="button" onClick={onCancel} aria-label="Cancel" className="text-on-surface-variant">
@@ -743,7 +729,7 @@ function FlagHazardPanel({
       <button
         type="submit"
         disabled={saving}
-        className="w-full h-11 rounded-xl bg-error text-on-error font-headline font-black text-xs uppercase tracking-widest disabled:opacity-60 inline-flex items-center justify-center gap-2"
+        className="w-full h-11 rounded-xl bg-error text-on-error font-headline font-black text-xs disabled:opacity-60 inline-flex items-center justify-center gap-2"
       >
         {saving && <Loader2 className="w-4 h-4 animate-spin" />}
         Pin danger spot
@@ -769,16 +755,16 @@ function TrailCard({ trail, uid, onClose }: { trail: Trail; uid: string; onClose
   };
 
   return (
-    <div className="bg-surface-container-low/95 backdrop-blur-2xl rounded-3xl p-6 border border-outline-variant/10 shadow-[0_-20px_50px_rgba(0,0,0,0.5)] space-y-4">
+    <div className="bg-surface-container-low/95 backdrop-blur-2xl rounded-3xl p-6 border border-outline-variant/10 shadow-xl space-y-4">
       <div className="flex justify-between items-start gap-4">
         <div className="min-w-0">
           {trail.safe && (
-            <span className="inline-flex items-center gap-1 mb-2 px-2 py-0.5 rounded-full bg-primary-container/20 text-primary-container text-[10px] font-black uppercase tracking-widest">
+            <span className="inline-flex items-center gap-1 mb-2 px-2 py-0.5 rounded-full bg-primary-container/20 text-primary-container text-[10px] font-black ">
               <ShieldCheck className="w-3 h-3" /> Suggested safe
             </span>
           )}
-          <h2 className="font-headline font-black text-2xl uppercase italic leading-tight break-words">{trail.name}</h2>
-          <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mt-1">
+          <h2 className="font-headline font-black text-2xl italic leading-tight break-words">{trail.name}</h2>
+          <p className="font-label text-[10px] text-on-surface-variant mt-1">
             {formatDistance(trail.distanceMeters)} · by {mine ? "you" : trail.creatorName} · {timeAgo(trail.createdAt)}
           </p>
         </div>
@@ -792,12 +778,12 @@ function TrailCard({ trail, uid, onClose }: { trail: Trail; uid: string; onClose
           type="button"
           disabled={busy}
           onClick={() => run(() => setTrailVouch(trail.id, uid, !vouched), "Couldn't save your vote.")}
-          className={`flex-1 h-11 rounded-xl font-headline font-black text-xs uppercase tracking-widest inline-flex items-center justify-center gap-2 disabled:opacity-60 ${
-            vouched ? "bg-primary-container text-on-primary-container" : "bg-surface-container-highest text-on-surface"
-          }`}
-        >
-          <ShieldCheck className="w-4 h-4" />
-          {vouched ? "You vouched safe" : "Vouch it's safe"}
+ className={`flex-1 h-11 rounded-xl font-headline font-black text-lg inline-flex items-center justify-center gap-2 disabled:opacity-60 ${
+ vouched ? "bg-primary-container text-on-primary-container" : "bg-surface-container-highest text-on-surface"
+ }`}
+ >
+ <ShieldCheck className="w-4 h-4" />
+ {vouched ? "You vouched safe" : "Vouch it's safe"}
           {trail.safeVoterIds.length > 0 && ` · ${trail.safeVoterIds.length}`}
         </button>
         {mine && (
@@ -839,17 +825,17 @@ function HazardCard({ hazard, uid, onClose }: { hazard: Hazard; uid: string; onC
   };
 
   return (
-    <div className="bg-surface-container-low/95 backdrop-blur-2xl rounded-3xl p-6 border border-error/20 shadow-[0_-20px_50px_rgba(0,0,0,0.5)] space-y-4">
+    <div className="bg-surface-container-low/95 backdrop-blur-2xl rounded-3xl p-6 border border-error/20 shadow-xl space-y-4">
       <div className="flex justify-between items-start gap-4">
         <div className="flex gap-4 min-w-0">
           <div className="w-12 h-12 rounded-2xl bg-error/15 text-error flex items-center justify-center shrink-0">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div className="min-w-0">
-            <h2 className="font-headline font-black text-xl uppercase italic leading-tight">
+            <h2 className="font-headline font-black text-xl italic leading-tight">
               {HAZARD_CATEGORIES[hazard.category]}
             </h2>
-            <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mt-1">
+            <p className="font-label text-[10px] text-on-surface-variant mt-1">
               Pinned by {mine ? "you" : hazard.creatorName} · {timeAgo(hazard.createdAt)}
             </p>
           </div>
@@ -864,8 +850,8 @@ function HazardCard({ hazard, uid, onClose }: { hazard: Hazard; uid: string; onC
           type="button"
           disabled={busy}
           onClick={() => run(() => setHazardConfirm(hazard.id, uid, !confirmed), "Couldn't save that.")}
-          className={`flex-1 h-11 rounded-xl font-headline font-black text-xs uppercase tracking-widest disabled:opacity-60 ${
-            confirmed ? "bg-error text-on-error" : "bg-surface-container-highest text-on-surface"
+ className={`flex-1 h-11 rounded-xl font-headline font-black text-lg disabled:opacity-60 ${
+ confirmed ? "bg-error text-on-error" : "bg-surface-container-highest text-on-surface"
           }`}
         >
           {confirmed ? "You confirmed" : "Still there"}
@@ -880,10 +866,10 @@ function HazardCard({ hazard, uid, onClose }: { hazard: Hazard; uid: string; onC
                 await deleteHazard(hazard.id);
                 onClose();
               }, "Couldn't remove the pin.")
-            }
-            className="px-4 h-11 rounded-xl border border-outline-variant/30 text-on-surface-variant font-label text-[10px] font-bold uppercase tracking-widest disabled:opacity-60"
-          >
-            It's gone
+ }
+ className="px-4 h-11 rounded-xl border border-outline-variant/30 text-on-surface-variant font-label text-[13px] font-bold disabled:opacity-60"
+ >
+ It's gone
           </button>
         )}
       </div>

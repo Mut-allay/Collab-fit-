@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { useOnboardingStore } from "@/store/onboardingStore";
 import { useAuth } from "@/contexts/AuthContext";
 import { connectGoogleFit } from "@/overhaul/lib/googleFit";
+import BrandMark from "./BrandMark";
+import ThemeToggle from "./ThemeToggle";
 import OnboardingStep1 from "./OnboardingStep1";
 import OnboardingStep2 from "./OnboardingStep2";
 import OnboardingStep3 from "./OnboardingStep3";
@@ -87,8 +89,22 @@ export default function OnboardingFlow() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-12 overflow-x-hidden">
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 pt-20 md:pt-28">
+    <div className="min-h-screen bg-background pb-12 overflow-x-hidden text-on-surface">
+      <header className="mx-auto flex h-20 max-w-xl items-center justify-between px-5">
+        <BrandMark />
+        <ThemeToggle />
+      </header>
+      <div className="mx-auto max-w-xl px-5">
+        {step <= 4 ? (
+          <div className="mb-7 flex items-center gap-4">
+            <div className="flex flex-1 gap-1.5" aria-hidden>
+              {[1, 2, 3, 4].map((n) => (
+                <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= step ? "bg-steps" : "bg-surface-container-highest"}`} />
+              ))}
+            </div>
+            <p className="text-[13px] text-on-surface-variant">{step} of 4</p>
+          </div>
+        ) : null}
         {step === 1 && <OnboardingStep1 {...commonProps} />}
         {step === 2 && <OnboardingStep2 {...commonProps} />}
         {step === 3 && <OnboardingStep3 {...commonProps} />}

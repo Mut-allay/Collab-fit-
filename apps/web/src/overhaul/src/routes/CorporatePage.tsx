@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  Briefcase,
   Building2,
   Check,
   Copy,
@@ -16,6 +15,8 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import Photo from "@/overhaul/src/components/Photo";
+import TopBar from "@/overhaul/src/components/TopBar";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatJoinCode, normalizeJoinCode } from "@/lib/teamCodeService";
 import {
@@ -35,7 +36,7 @@ import {
 
 const fieldClass =
   "w-full bg-surface-container rounded-xl px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/60 border border-outline-variant/10 focus:outline-none focus:ring-2 focus:ring-primary-container";
-const kicker = "font-label text-[10px] uppercase tracking-[0.3em] font-black";
+const kicker = "font-label text-[13px] font-black";
 
 export default function CorporatePage() {
   const { userProfile } = useAuth();
@@ -59,15 +60,13 @@ export default function CorporatePage() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-on-surface font-body pb-36">
-      <header className="sticky top-0 w-full z-40 bg-background/70 backdrop-blur-2xl flex justify-between items-center px-6 h-20 border-b border-outline-variant/10">
-        <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed">
-          Corporate Hub
-        </h1>
-        <Briefcase className="w-6 h-6 text-primary-fixed" />
-      </header>
+    <div className="relative min-h-screen bg-background text-on-surface font-body pb-36">
+      <div className="absolute inset-x-0 top-0 h-[300px]">
+        <Photo name="pack" at="50% 45%" className="shade" />
+      </div>
+      <TopBar title="Corporate" overPhoto />
 
-      <main className="pt-8 px-6 max-w-5xl mx-auto space-y-10">
+      <main className="relative z-10 mx-auto max-w-xl space-y-4 px-5 pt-[120px]">
         {company === undefined ? (
           <div className="flex justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -87,14 +86,13 @@ export default function CorporatePage() {
 function NoCompany({ ranking }: { ranking: CorporateRankingRow[] }) {
   return (
     <>
-      <section className="relative overflow-hidden rounded-3xl bg-surface-container-low p-8 border border-outline-variant/10 shadow-2xl">
-        <div className="absolute -top-24 -left-24 w-64 h-64 bg-primary/10 rounded-full blur-[100px]" />
+      <section className="relative overflow-hidden rounded-3xl bg-surface-container-low p-8 border border-outline-variant/10">
         <div className="relative space-y-4 max-w-lg">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-highest border border-outline-variant/20">
             <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse" />
             <span className={`${kicker} text-primary-container`}>Company competitions</span>
           </div>
-          <h2 className="font-headline text-4xl md:text-5xl font-black tracking-tight leading-[0.9] uppercase italic">
+          <h2 className="font-headline text-5xl md:text-6xl font-black leading-[0.9] italic">
             Get your whole <br />
             <span className="text-primary-fixed">company moving.</span>
           </h2>
@@ -145,10 +143,10 @@ function JoinCompanyCard() {
   };
 
   return (
-    <form onSubmit={submit} className="bg-surface-container rounded-3xl p-6 border-l-4 border-primary-container shadow-2xl space-y-4">
+    <form onSubmit={submit} className="bg-surface-container rounded-3xl p-6 border-l-4 border-primary-container space-y-4">
       <div className="flex items-center gap-3">
         <QrCode className="w-6 h-6 text-primary-container" />
-        <h3 className="font-headline font-black text-xl uppercase italic">Join with code</h3>
+        <h3 className="font-headline font-black text-2xl italic">Join with code</h3>
       </div>
       <p className="text-sm text-on-surface-variant">Get the code from your HR or wellness lead.</p>
       <input
@@ -157,7 +155,7 @@ function JoinCompanyCard() {
         placeholder="Company code"
         aria-label="Company code"
         maxLength={7}
-        className={`${fieldClass} font-headline font-bold tracking-[0.3em] placeholder:tracking-normal`}
+        className={`${fieldClass} font-headline font-bold `}
       />
       <input
         value={department}
@@ -170,7 +168,7 @@ function JoinCompanyCard() {
       <button
         type="submit"
         disabled={busy || !code.trim()}
-        className="w-full h-12 rounded-xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black uppercase tracking-widest disabled:opacity-50 inline-flex items-center justify-center gap-2"
+        className="w-full h-12 rounded-xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black disabled:opacity-50 inline-flex items-center justify-center gap-2"
       >
         {busy && <Loader2 className="w-4 h-4 animate-spin" />}
         Join company
@@ -203,10 +201,10 @@ function CreateCompanyCard() {
   };
 
   return (
-    <form onSubmit={submit} className="bg-surface-container rounded-3xl p-6 border border-outline-variant/10 shadow-2xl space-y-4">
+    <form onSubmit={submit} className="bg-surface-container rounded-3xl p-6 border border-outline-variant/10 space-y-4">
       <div className="flex items-center gap-3">
         <Building2 className="w-6 h-6 text-secondary" />
-        <h3 className="font-headline font-black text-xl uppercase italic">Set up your company</h3>
+        <h3 className="font-headline font-black text-2xl italic">Set up your company</h3>
       </div>
       <p className="text-sm text-on-surface-variant">You'll be the admin and get a code to share.</p>
       <input
@@ -228,7 +226,7 @@ function CreateCompanyCard() {
       <button
         type="submit"
         disabled={busy}
-        className="w-full h-12 rounded-xl bg-surface-container-highest text-primary font-headline font-black uppercase tracking-widest disabled:opacity-50 inline-flex items-center justify-center gap-2"
+        className="w-full h-12 rounded-xl bg-surface-container-highest text-primary font-headline font-black disabled:opacity-50 inline-flex items-center justify-center gap-2"
       >
         {busy && <Loader2 className="w-4 h-4 animate-spin" />}
         Create company
@@ -267,14 +265,13 @@ function CompanyView({ company, month, ranking }: { company: Company; month: str
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-surface-container-low p-8 border border-outline-variant/10 shadow-2xl flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="absolute -top-24 -left-24 w-64 h-64 bg-primary/10 rounded-full blur-[100px]" />
+      <section className="relative overflow-hidden rounded-3xl bg-surface-container-low p-8 border border-outline-variant/10 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="relative space-y-3 min-w-0">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-highest border border-outline-variant/20">
             <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse" />
             <span className={`${kicker} text-primary-container`}>{company.name} official hub</span>
           </div>
-          <h2 className="font-headline text-4xl md:text-5xl font-black tracking-tight leading-[0.9] uppercase italic break-words">
+          <h2 className="font-headline text-4xl md:text-5xl font-black leading-[0.9] italic break-words">
             {company.name}
           </h2>
           <p className="text-on-surface-variant text-sm">
@@ -287,19 +284,16 @@ function CompanyView({ company, month, ranking }: { company: Company; month: str
 
       {/* Bento */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        <div className="md:col-span-7 bg-surface-container rounded-3xl p-8 shadow-2xl border border-outline-variant/5 relative overflow-hidden">
-          <div className="absolute -bottom-10 -right-6 font-headline text-[110px] font-black text-on-surface-variant/5 pointer-events-none italic select-none">
-            LEAD
-          </div>
+        <div className="md:col-span-7 bg-surface-container rounded-3xl p-8 border border-outline-variant/5 relative overflow-hidden">
           <div className="relative space-y-6">
             <div className="flex justify-between items-start">
               <div>
                 <p className={`${kicker} text-on-surface-variant`}>{monthLabel(month)} leader</p>
-                <h3 className="font-headline text-3xl font-black uppercase italic mt-2">
+                <h3 className="font-headline text-3xl font-black italic mt-2">
                   {leader ? leader.displayName : "Up for grabs"}
                 </h3>
                 {leader?.department && (
-                  <p className="font-label text-[10px] uppercase tracking-widest text-primary-container font-black mt-1">
+                  <p className="font-label text-[10px] text-primary-container font-black mt-1">
                     {leader.department}
                   </p>
                 )}
@@ -320,25 +314,25 @@ function CompanyView({ company, month, ranking }: { company: Company; month: str
           </div>
         </div>
 
-        <div className="md:col-span-5 bg-surface-container rounded-3xl p-8 flex flex-col justify-between border-l-4 border-primary-container shadow-2xl">
+        <div className="md:col-span-5 bg-surface-container rounded-3xl p-8 flex flex-col justify-between border-l-4 border-primary-container">
           <div>
             <p className={`${kicker} text-on-surface-variant mb-4`}>Company energy</p>
             <div className="flex items-end gap-2">
               <span className="font-headline text-7xl font-black italic text-primary-fixed leading-none">{activePct}</span>
               <span className="font-headline text-2xl font-black mb-2">%</span>
             </div>
-            <p className="font-label text-[10px] uppercase font-black text-on-surface-variant tracking-wider mt-2">
+            <p className="font-label text-[10px] font-black text-on-surface-variant mt-2">
               of colleagues active this month
             </p>
           </div>
           <div className="mt-8 grid grid-cols-2 gap-4">
             <div>
               <p className="font-headline font-black text-xl">{(board?.avgSteps ?? 0).toLocaleString()}</p>
-              <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">avg steps</p>
+              <p className="text-[10px] text-on-surface-variant">avg steps</p>
             </div>
             <div>
               <p className="font-headline font-black text-xl">{(board?.totalSteps ?? 0).toLocaleString()}</p>
-              <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">total steps</p>
+              <p className="text-[10px] text-on-surface-variant">total steps</p>
             </div>
           </div>
         </div>
@@ -349,7 +343,7 @@ function CompanyView({ company, month, ranking }: { company: Company; month: str
       {board && board.departments.length > 0 && (
         <section className="space-y-6">
           <div>
-            <h2 className="font-headline text-3xl font-black uppercase tracking-tight italic">
+            <h2 className="font-headline text-3xl font-black italic">
               Department <span className="text-primary-fixed">battle</span>
             </h2>
             <p className={`${kicker} text-on-surface-variant mt-1`}>Ranked by average steps per person</p>
@@ -360,10 +354,10 @@ function CompanyView({ company, month, ranking }: { company: Company; month: str
               return (
                 <div key={d.name} className="space-y-2">
                   <div className="flex justify-between items-end gap-3">
-                    <p className="font-headline font-black uppercase italic truncate">
+                    <p className="font-headline font-black italic truncate">
                       <span className="text-on-surface-variant/50 mr-2">{i + 1}</span>
                       {d.name}
-                      <span className="ml-2 text-[10px] tracking-widest text-on-surface-variant not-italic">{d.memberCount} people</span>
+                      <span className="ml-2 text-[10px] text-on-surface-variant not-italic">{d.memberCount} people</span>
                     </p>
                     <p className="font-headline font-black italic shrink-0">{d.avgSteps.toLocaleString()}</p>
                   </div>
@@ -371,25 +365,25 @@ function CompanyView({ company, month, ranking }: { company: Company; month: str
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${(d.avgSteps / top) * 100}%` }}
-                      className={`h-full ${i === 0 ? "bg-kinetic-gradient" : "bg-surface-variant"}`}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                      className={`h-full ${i === 0 ? "bg-steps" : "bg-surface-variant"}`}
+ />
+ </div>
+ </div>
+ );
+ })}
+ </div>
+ </section>
+ )}
 
-      {/* Colleague leaderboard */}
-      <section className="space-y-6">
-        <div>
-          <h2 className="font-headline text-3xl md:text-4xl font-black uppercase tracking-tight italic">
-            Colleague <span className="text-primary-fixed">leaderboard</span>
-          </h2>
-          <p className={`${kicker} text-on-surface-variant mt-1`}>{monthLabel(month)} · steps</p>
+ {/* Colleague leaderboard */}
+ <section className="space-y-6">
+ <div>
+ <h2 className="font-headline text-3xl md:text-4xl font-black italic">
+ Colleague <span className="text-primary-fixed">leaderboard</span>
+ </h2>
+ <p className={`${kicker} text-on-surface-variant mt-1`}>{monthLabel(month)} · steps</p>
         </div>
-        <div className="bg-surface-container-low rounded-[2rem] overflow-hidden shadow-2xl border border-outline-variant/10">
+        <div className="bg-surface-container-low rounded-[2rem] overflow-hidden border border-outline-variant/10">
           {isLoading ? (
             <div className="flex justify-center py-10">
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -409,21 +403,21 @@ function CompanyView({ company, month, ranking }: { company: Company; month: str
                       <span className={`w-8 font-headline font-black italic text-xl ${i === 0 ? "text-primary-fixed" : "text-on-surface-variant/50"}`}>
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      <div className={`w-11 h-11 rounded-full flex items-center justify-center font-headline font-black uppercase shrink-0 border-2 ${i === 0 ? "border-primary-fixed text-primary-fixed" : "border-outline-variant/20 text-on-surface-variant"}`}>
+                      <div className={`w-11 h-11 rounded-full flex items-center justify-center font-headline font-black shrink-0 border-2 ${i === 0 ? "border-primary-fixed text-primary-fixed" : "border-outline-variant/20 text-on-surface-variant"}`}>
                         {m.displayName.slice(0, 2)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className={`font-headline font-black uppercase italic truncate ${me ? "text-primary-fixed" : ""}`}>
+                        <p className={`font-headline font-black italic truncate ${me ? "text-primary-fixed" : ""}`}>
                           {m.displayName}
-                          {me && <span className="ml-2 text-[10px] tracking-widest not-italic">(you)</span>}
+                          {me && <span className="ml-2 text-[10px] not-italic">(you)</span>}
                         </p>
-                        <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant truncate">
+                        <p className="font-label text-[10px] text-on-surface-variant truncate">
                           {m.department ?? "—"} · {(m.distanceMeters / 1000).toFixed(1)} km
                         </p>
                       </div>
                       <div className="text-right shrink-0">
                         <p className="font-headline font-black italic text-lg">{m.steps.toLocaleString()}</p>
-                        <p className="text-[8px] font-black uppercase tracking-widest text-on-surface-variant">steps</p>
+                        <p className="text-[8px] font-black text-on-surface-variant">steps</p>
                       </div>
                     </div>
                   );
@@ -433,7 +427,7 @@ function CompanyView({ company, month, ranking }: { company: Company; month: str
                 <button
                   type="button"
                   onClick={() => setShowAll((v) => !v)}
-                  className="w-full py-4 font-headline text-[10px] font-black uppercase tracking-widest text-primary-fixed bg-surface-container-high/30"
+                  className="w-full py-4 font-headline text-[10px] font-black text-primary-fixed bg-surface-container-high/30"
                 >
                   {showAll ? "Show top 10" : `View all ${members.length} colleagues`}
                 </button>
@@ -445,14 +439,6 @@ function CompanyView({ company, month, ranking }: { company: Company; month: str
 
       <YourMembership company={company} />
 
-      <section className="pt-8 pb-4 flex flex-col items-center">
-        <p className="font-headline text-xl font-black tracking-[0.4em] text-on-surface-variant/40 uppercase italic text-center">
-          {company.name}
-        </p>
-        <p className="text-on-surface-variant font-label text-[8px] uppercase tracking-[0.3em] font-black opacity-40 mt-2">
-          Powered by Fit &amp; Lit
-        </p>
-      </section>
     </>
   );
 }
@@ -480,9 +466,9 @@ function CompanyCode({ company, isAdmin }: { company: Company; isAdmin: boolean 
             }
           }}
           aria-label={`Copy company code ${formatted}`}
-          className="inline-flex items-center gap-3 px-5 h-12 rounded-xl bg-kinetic-gradient text-on-primary-fixed shadow-[0_0_30px_rgba(202,253,0,0.25)]"
+          className="inline-flex items-center gap-3 px-5 h-12 rounded-xl bg-kinetic-gradient text-on-primary-fixed"
         >
-          <span className="font-headline font-black tracking-[0.3em] text-lg">{formatted}</span>
+          <span className="font-headline font-black text-lg">{formatted}</span>
           {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
         </button>
         {isAdmin && (
@@ -507,21 +493,21 @@ function CompanyCode({ company, isAdmin }: { company: Company; isAdmin: boolean 
             className="w-12 h-12 rounded-xl bg-surface-container-highest flex items-center justify-center text-on-surface-variant disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${busy ? "animate-spin" : ""}`} />
-          </button>
-        )}
-      </div>
-    </div>
-  );
+ </button>
+ )}
+ </div>
+ </div>
+ );
 }
 
 function CorporateRanking({ ranking, myCompanyId }: { ranking: CorporateRankingRow[]; myCompanyId?: string }) {
-  const top = ranking[0]?.avgSteps || 1;
-  return (
-    <section className="bg-surface-container rounded-3xl p-6 md:p-8 relative overflow-hidden shadow-2xl border border-outline-variant/5">
-      <div className="flex justify-between items-start mb-8">
-        <div>
-          <h3 className="font-headline text-2xl font-black uppercase tracking-tight italic">Inter-corporate battle</h3>
-          <p className={`${kicker} text-on-surface-variant mt-1`}>{monthLabel(monthId())} · avg steps per employee</p>
+ const top = ranking[0]?.avgSteps || 1;
+ return (
+ <section className="bg-surface-container rounded-3xl p-6 md:p-8 relative overflow-hidden border border-outline-variant/5">
+ <div className="flex justify-between items-start mb-8">
+ <div>
+ <h3 className="font-headline text-2xl font-black italic">Inter-corporate battle</h3>
+ <p className={`${kicker} text-on-surface-variant mt-1`}>{monthLabel(monthId())} · avg steps per employee</p>
         </div>
         <Swords className="text-primary-container w-8 h-8" />
       </div>
@@ -532,16 +518,16 @@ function CorporateRanking({ ranking, myCompanyId }: { ranking: CorporateRankingR
             <div key={c.companyId} className="space-y-2">
               <div className="flex justify-between items-end gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className={`w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center font-headline font-black uppercase shrink-0 border ${i === 0 ? "text-primary-container border-primary-container/30" : "text-on-surface-variant border-outline-variant/20"}`}>
+                  <div className={`w-10 h-10 rounded-xl bg-surface-container-highest flex items-center justify-center font-headline font-black shrink-0 border ${i === 0 ? "text-primary-container border-primary-container/30" : "text-on-surface-variant border-outline-variant/20"}`}>
                     {c.name.slice(0, 2)}
                   </div>
                   <div className="min-w-0">
-                    <p className={`font-headline font-black uppercase italic truncate ${mine ? "text-primary-fixed" : ""}`}>
-                      {c.name}
-                      {mine && <span className="ml-2 text-[10px] tracking-widest not-italic">(you)</span>}
-                    </p>
-                    <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant">
-                      {i === 0 ? "Current leader" : `#${i + 1}`} · {c.memberCount} <Users className="inline w-3 h-3 -mt-0.5" />
+                    <p className={`font-headline font-black italic truncate ${mine ? "text-primary-fixed" : ""}`}>
+ {c.name}
+ {mine && <span className="ml-2 text-[13px] not-italic">(you)</span>}
+ </p>
+ <p className="font-label text-[13px] text-on-surface-variant">
+ {i === 0 ? "Current leader" : `#${i + 1}`} · {c.memberCount} <Users className="inline w-3 h-3 -mt-0.5" />
                     </p>
                   </div>
                 </div>
@@ -551,7 +537,7 @@ function CorporateRanking({ ranking, myCompanyId }: { ranking: CorporateRankingR
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${(c.avgSteps / top) * 100}%` }}
-                  className={`h-full ${i === 0 ? "bg-kinetic-gradient" : mine ? "bg-primary-container/60" : "bg-surface-variant"}`}
+                  className={`h-full ${i === 0 ? "bg-steps" : mine ? "bg-primary-container/60" : "bg-surface-variant"}`}
                 />
               </div>
             </div>
@@ -600,7 +586,7 @@ function YourMembership({ company }: { company: Company }) {
 
   return (
     <section className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/10 space-y-4">
-      <h3 className="font-headline font-black text-lg uppercase italic">Your membership</h3>
+      <h3 className="font-headline font-black text-lg italic">Your membership</h3>
       <form onSubmit={saveDepartment} className="flex flex-col sm:flex-row gap-3">
         <input
           value={department}
@@ -613,7 +599,7 @@ function YourMembership({ company }: { company: Company }) {
         <button
           type="submit"
           disabled={saving}
-          className="h-12 px-6 rounded-xl bg-surface-container-highest text-primary font-headline font-black uppercase tracking-widest text-xs disabled:opacity-50 shrink-0"
+          className="h-12 px-6 rounded-xl bg-surface-container-highest text-primary font-headline font-black text-xs disabled:opacity-50 shrink-0"
         >
           {saving ? "Saving…" : "Save department"}
         </button>
@@ -622,7 +608,7 @@ function YourMembership({ company }: { company: Company }) {
         type="button"
         onClick={leave}
         disabled={leaving}
-        className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-error disabled:opacity-50"
+        className="inline-flex items-center gap-2 text-xs font-bold text-error disabled:opacity-50"
       >
         <LogOut className="w-4 h-4" />
         {leaving ? "Leaving…" : "Leave company"}

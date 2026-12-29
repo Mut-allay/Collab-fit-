@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, RefreshCw } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Loader2, RefreshCw } from "lucide-react";
+import RunList from "@/overhaul/src/components/RunList";
+import TopBar from "@/overhaul/src/components/TopBar";
 import { useAuth } from "@/contexts/AuthContext";
 import { useStepHistory } from "@/hooks/useStepHistory";
 import {
@@ -22,14 +24,14 @@ import {
   type Period,
 } from "@/lib/stepHistory";
 
-const card = "bg-surface-container-low rounded-3xl p-6 border border-outline-variant/10";
+const card = "tile";
 const count = (n: number) => n.toLocaleString();
 const withUnit = (metric: Metric, value: number) =>
   `${METRICS[metric].format(value)} ${METRICS[metric].unit}`;
 
 /** Same colours as the rings on Home. */
 const COLORS: Record<Metric, { solid: string; faded: string; tab: string }> = {
-  steps: { solid: "bg-primary-container", faded: "bg-primary-container/45", tab: "border-primary-container" },
+  steps: { solid: "bg-steps", faded: "bg-steps opacity-45", tab: "border-steps" },
   calories: { solid: "bg-error", faded: "bg-error/45", tab: "border-error" },
   distance: { solid: "bg-secondary", faded: "bg-secondary/45", tab: "border-secondary" },
 };
@@ -92,16 +94,9 @@ export default function StepsPage() {
 
   return (
     <div className="min-h-screen bg-background text-on-surface font-body pb-36">
-      <header className="sticky top-0 w-full z-40 bg-background/70 backdrop-blur-2xl flex items-center gap-3 px-6 h-20 border-b border-outline-variant/10">
-        <Link to="/dashboard" aria-label="Back to Home" className="p-2 -ml-2">
-          <ArrowLeft className="w-6 h-6 text-primary-fixed" />
-        </Link>
-        <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed">
-          History
-        </h1>
-      </header>
+      <TopBar title="History" back="/dashboard" />
 
-      <main className="pt-6 px-6 max-w-2xl mx-auto space-y-6">
+      <main className="px-5 max-w-xl mx-auto space-y-4">
         <div role="group" aria-label="What to show" className="grid grid-cols-3 gap-2">
           {METRIC_IDS.map((id) => {
             const { average } = summaries[id];
@@ -116,7 +111,7 @@ export default function StepsPage() {
                 }`}
               >
                 <span className="block text-xs text-on-surface-variant">{METRICS[id].label}</span>
-                <span className="mt-1 block font-headline text-sm font-bold whitespace-nowrap">
+                <span className="mt-1 block font-headline text-lg font-bold whitespace-nowrap">
                   {average === null ? "–" : id === "steps" ? count(average) : withUnit(id, average)}
                 </span>
               </button>
@@ -132,9 +127,9 @@ export default function StepsPage() {
               aria-label={label}
               aria-pressed={id === period}
               onClick={() => show(id, 0)}
-              className={`flex-1 rounded-xl py-3 font-headline text-sm font-bold ${
-                id === period ? "bg-primary-container text-on-primary-fixed" : "text-on-surface-variant"
-              }`}
+              className={`flex-1 rounded-xl py-3 font-headline text-lg font-bold ${
+ id === period ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant"
+ }`}
             >
               {id}
             </button>
@@ -165,7 +160,7 @@ export default function StepsPage() {
           </div>
 
           <div className="mt-3 min-h-[5.5rem]" aria-live="polite">
-            <p className="font-headline font-black text-4xl">
+            <p className="font-headline font-black text-5xl">
               {logs.isLoading ? "…" : heading.value === null ? "No data" : format(heading.value)}
               {heading.value !== null && !logs.isLoading ? (
                 <span className="ml-2 text-base font-semibold text-on-surface-variant">{heading.unit}</span>
@@ -192,9 +187,11 @@ export default function StepsPage() {
           )}
         </section>
 
+        <RunList />
+
         {connected ? (
           <section className={`${card} space-y-4`}>
-            <h2 className="font-headline text-xl font-bold">Sync check</h2>
+            <h2 className="font-headline text-2xl font-bold">Sync check</h2>
             <dl className="space-y-3 text-sm">
               <CheckRow label="Newest steps in Google Health">
                 {history.isLoading ? (
@@ -221,7 +218,7 @@ export default function StepsPage() {
               type="button"
               onClick={() => void handleSync()}
               disabled={isSyncing}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-surface-container-highest py-4 font-headline text-sm font-bold text-primary disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-surface-container-highest py-4 font-headline text-lg font-bold text-primary disabled:opacity-60"
             >
               <RefreshCw className={`w-4 h-4 ${isSyncing ? "animate-spin" : ""}`} />
               {isSyncing ? "Syncing…" : "Sync now"}
@@ -239,7 +236,7 @@ export default function StepsPage() {
         {connected ? <HistoryNotice history={history} /> : null}
 
         <section className="space-y-3">
-          <h2 className="font-headline text-xl font-bold">
+          <h2 className="font-headline text-2xl font-bold">
             {period === "Y" ? "By month" : period === "6M" ? "By week" : "By day"}
           </h2>
           <ul className={`${card} !py-2 divide-y divide-outline-variant/10`}>
@@ -288,7 +285,7 @@ function Chart({
   const gap = bars.length > 14 ? "gap-[3px]" : "gap-2";
   return (
     <div>
-      <p className="mb-3 flex items-center justify-end gap-2 text-[11px] text-on-surface-variant">
+      <p className="mb-3 flex items-center justify-end gap-2 text-[13px] text-on-surface-variant">
         <span className="w-5 border-t border-dashed border-on-surface-variant" aria-hidden />
         Goal {withUnit(metric, goal)}
       </p>
@@ -326,7 +323,7 @@ function Chart({
       </div>
       <div className={`mt-2 flex ${gap}`} aria-hidden>
         {bars.map((b) => (
-          <span key={b.key} className="flex-1 min-w-0 flex justify-center text-[11px] text-on-surface-variant whitespace-nowrap">
+          <span key={b.key} className="flex-1 min-w-0 flex justify-center text-[13px] text-on-surface-variant whitespace-nowrap">
             {b.label}
           </span>
         ))}

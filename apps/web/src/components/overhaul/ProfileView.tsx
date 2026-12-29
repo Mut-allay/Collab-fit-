@@ -86,14 +86,14 @@ export default function ProfileView() {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45 }}
-      className="bg-surface-container-low rounded-3xl p-8 border border-outline-variant/10 shadow-2xl space-y-6"
+      className="bg-surface-container-low rounded-3xl p-8 border border-outline-variant/10 space-y-6"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <span className="font-label text-[10px] uppercase tracking-[0.25em] text-on-surface-variant font-bold">
+          <span className="font-label text-[13px] text-on-surface-variant font-bold">
             Connected services
           </span>
-          <h2 className="font-headline text-2xl font-black mt-1 text-on-surface">
+          <h2 className="font-headline text-3xl font-black mt-1 text-on-surface">
             Google Health
           </h2>
           <p className="text-on-surface-variant font-body text-sm mt-2 max-w-md">
@@ -112,7 +112,7 @@ export default function ProfileView() {
           <button
             type="button"
             onClick={handleConnect}
-            className="bg-kinetic-gradient text-on-primary-fixed font-headline font-black px-6 py-3 rounded-xl text-xs uppercase tracking-widest shadow-lg shadow-primary/20 active:scale-95 transition-transform"
+            className="bg-kinetic-gradient text-on-primary-fixed font-headline font-black px-6 py-3 rounded-xl text-lg shadow-lg active:scale-95 transition-transform"
           >
             Connect Google Health
           </button>
@@ -122,7 +122,7 @@ export default function ProfileView() {
               type="button"
               onClick={handleSync}
               disabled={isSyncing}
-              className="inline-flex items-center gap-2 bg-surface-container-highest text-on-surface font-label font-bold px-5 py-3 rounded-xl text-xs uppercase tracking-widest border border-outline-variant/20 hover:bg-surface-bright transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 bg-surface-container-highest text-on-surface font-label font-bold px-5 py-3 rounded-xl text-xs border border-outline-variant/20 hover:bg-surface-bright transition-colors disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-4 h-4 ${isSyncing ? "animate-spin" : ""}`}
@@ -133,7 +133,7 @@ export default function ProfileView() {
               type="button"
               onClick={handleDisconnect}
               disabled={isDisconnecting}
-              className="inline-flex items-center gap-2 text-error font-label font-bold px-5 py-3 rounded-xl text-xs uppercase tracking-widest border border-error/40 hover:bg-error/10 transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-2 text-error font-label font-bold px-5 py-3 rounded-xl text-xs border border-error/40 hover:bg-error/10 transition-colors disabled:opacity-50"
             >
               <Unlink className="w-4 h-4" />
               {isDisconnecting ? "Disconnecting…" : "Disconnect"}
@@ -143,9 +143,9 @@ export default function ProfileView() {
       </div>
 
       {userProfile?.googleFitLastSync ? (
-        <p className="font-label text-[10px] text-on-surface-variant uppercase tracking-widest">
+        <p className="font-label text-[13px] text-on-surface-variant ">
           Last sync:{" "}
-          <span className="text-on-surface normal-case">
+          <span className="text-on-surface ">
             {(() => {
               const v = userProfile.googleFitLastSync as unknown;
               if (v instanceof Date) return v.toLocaleString();

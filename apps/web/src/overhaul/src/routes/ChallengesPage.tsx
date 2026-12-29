@@ -14,6 +14,8 @@ import {
   Users,
   X,
 } from "lucide-react";
+import Photo from "@/overhaul/src/components/Photo";
+import TopBar, { roundButton } from "@/overhaul/src/components/TopBar";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTeam } from "@/hooks/useTeam";
 import { JoinTeamCard } from "@/components/teams/JoinTeamCard";
@@ -73,23 +75,19 @@ export default function ChallengesPage() {
   }, [challenges, today]);
 
   return (
-    <div className="min-h-screen bg-background text-on-surface font-body pb-36">
-      <header className="sticky top-0 w-full z-40 bg-background/70 backdrop-blur-2xl flex justify-between items-center px-6 h-20 border-b border-outline-variant/10">
-        <h1 className="font-headline font-black tracking-tighter uppercase text-2xl italic text-primary-fixed">
-          Team Battles
-        </h1>
-        {team && (
-          <Link
-            to="/teams"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant/20 font-label text-[10px] font-bold uppercase tracking-widest text-on-surface-variant hover:text-primary"
-          >
-            <Users className="w-4 h-4" />
-            My team
+    <div className="relative min-h-screen bg-background text-on-surface font-body pb-36">
+      <div className="absolute inset-x-0 top-0 h-[330px]">
+        <VersusPhotos />
+      </div>
+      <TopBar title="Battles" overPhoto>
+        {team ? (
+          <Link to="/teams" aria-label="My team" className={roundButton}>
+            <Users className="h-5 w-5" />
           </Link>
-        )}
-      </header>
+        ) : null}
+      </TopBar>
 
-      <main className="pt-8 px-6 max-w-5xl mx-auto space-y-10">
+      <main className="relative z-10 mx-auto max-w-xl space-y-6 px-5 pt-[210px]">
         {isLoading ? (
           <div className="flex justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -99,14 +97,14 @@ export default function ChallengesPage() {
         ) : (
           <>
             {/* Team strip + actions */}
-            <section className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/10 shadow-2xl space-y-5">
+            <section className="bg-surface-container-low rounded-3xl p-6 border border-outline-variant/10 space-y-5">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="font-label text-[10px] uppercase tracking-[0.3em] text-primary-container font-black">
+                  <p className="font-label text-[13px] text-primary-container font-black">
                     Your team
                   </p>
-                  <h2 className="font-headline font-black text-2xl sm:text-3xl uppercase italic break-words leading-tight">{team.name}</h2>
-                  <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mt-1">
+                  <h2 className="font-headline font-black text-3xl sm:text-4xl italic break-words leading-tight">{team.name}</h2>
+                  <p className="font-label text-[13px] text-on-surface-variant mt-1">
                     {team.memberIds.length} member{team.memberIds.length === 1 ? "" : "s"}
                     {isLeader && " · You lead"}
                   </p>
@@ -119,7 +117,7 @@ export default function ChallengesPage() {
                   <button
                     type="button"
                     onClick={() => setShowCreate((v) => !v)}
-                    className="h-14 rounded-2xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black uppercase tracking-widest inline-flex items-center justify-center gap-2 shadow-xl shadow-primary/20"
+                    className="h-14 rounded-2xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black inline-flex items-center justify-center gap-2 shadow-xl "
                   >
                     <Plus className="w-5 h-5" />
                     Start a battle
@@ -145,7 +143,7 @@ export default function ChallengesPage() {
             ) : challenges.length === 0 ? (
               <section className="text-center py-12 space-y-3">
                 <Trophy className="w-12 h-12 mx-auto text-on-surface-variant/40" />
-                <h3 className="font-headline font-black text-xl uppercase italic">No battles yet</h3>
+                <h3 className="font-headline font-black text-2xl italic">No battles yet</h3>
                 <p className="text-sm text-on-surface-variant max-w-md mx-auto">
                   {isLeader
                     ? "Start a battle and send the code to another team's leader, or enter a code you were sent."
@@ -156,23 +154,23 @@ export default function ChallengesPage() {
               <>
                 {groups.live.length > 0 && (
                   <section className="space-y-6">
-                    <SectionTitle kicker="Live combat" title="Active" accent="battles" count={groups.live.length} />
-                    {groups.live.map((c, i) => (
-                      <BattleCard key={c.id} challenge={c} myTeamId={team.id} index={i + 1} today={today} />
+                    <SectionTitle kicker="Happening now" title="Active" count={groups.live.length} />
+                    {groups.live.map((c) => (
+                      <BattleCard key={c.id} challenge={c} myTeamId={team.id} today={today} />
                     ))}
                   </section>
                 )}
                 {groups.upcoming.length > 0 && (
                   <section className="space-y-6">
-                    <SectionTitle kicker="Get ready" title="Upcoming" accent="battles" count={groups.upcoming.length} />
-                    {groups.upcoming.map((c, i) => (
-                      <BattleCard key={c.id} challenge={c} myTeamId={team.id} index={i + 1} today={today} />
+                    <SectionTitle kicker="Get ready" title="Upcoming" count={groups.upcoming.length} />
+                    {groups.upcoming.map((c) => (
+                      <BattleCard key={c.id} challenge={c} myTeamId={team.id} today={today} />
                     ))}
                   </section>
                 )}
                 {groups.ended.length > 0 && (
                   <section className="space-y-4">
-                    <SectionTitle kicker="Hall of fame" title="Finished" accent="battles" count={groups.ended.length} />
+                    <SectionTitle kicker="Hall of fame" title="Finished" count={groups.ended.length} />
                     {groups.ended.map((c) => (
                       <FinishedRow key={c.id} challenge={c} myTeamId={team.id} />
                     ))}
@@ -187,16 +185,38 @@ export default function ChallengesPage() {
   );
 }
 
-function SectionTitle({ kicker, title, accent, count }: { kicker: string; title: string; accent: string; count: number }) {
+/** Two photos split on a slant with VS between them. */
+function VersusPhotos({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="absolute inset-0 overflow-hidden" aria-hidden>
+      <div className="vs-a absolute inset-0">
+        <Photo name="lineup" at="40% 50%" className="shade-top" />
+      </div>
+      <div className="vs-b absolute inset-0">
+        <Photo name="dust" at="50% 62%" move="back" className="shade-top" />
+      </div>
+      <div className="vs-slash absolute inset-0" />
+      <b
+        className={`absolute left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[14px] bg-[#0c0e11] px-4 py-1 font-headline text-[#cafd00] ${
+          compact ? "top-1/2 text-3xl" : "top-[46%] text-[42px]"
+        }`}
+      >
+        VS
+      </b>
+    </div>
+  );
+}
+
+function SectionTitle({ kicker, title, count }: { kicker: string; title: string; count: number }) {
   return (
     <div className="flex justify-between items-end">
       <div>
-        <span className="text-error font-headline font-black text-[10px] tracking-[0.3em] uppercase italic">{kicker}</span>
-        <h2 className="text-3xl md:text-4xl font-headline font-black tracking-tight mt-1 italic uppercase">
-          {title} <span className="text-primary-fixed">{accent}</span>
+        <span className="text-error font-headline font-black text-base italic">{kicker}</span>
+        <h2 className="text-4xl md:text-5xl font-headline font-black mt-1 italic ">
+          {title}
         </h2>
       </div>
-      <span className="text-on-surface-variant font-black text-[10px] uppercase tracking-[0.2em] mb-1">{count}</span>
+      <span className="text-on-surface-variant font-black text-[13px] mb-1">{count}</span>
     </div>
   );
 }
@@ -204,11 +224,11 @@ function SectionTitle({ kicker, title, accent, count }: { kicker: string; title:
 function NoTeam() {
   return (
     <section className="space-y-6">
-      <div className="relative overflow-hidden rounded-3xl bg-surface-container-low p-8 border border-outline-variant/10 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl bg-surface-container-low p-8 border border-outline-variant/10">
         <div className="absolute -top-24 -left-24 w-64 h-64 bg-primary/10 rounded-full blur-[100px]" />
         <div className="relative space-y-3">
           <Swords className="w-10 h-10 text-primary-container" />
-          <h2 className="font-headline text-4xl font-black uppercase italic leading-[0.9]">
+          <h2 className="font-headline text-5xl font-black italic leading-[0.9]">
             Battles are <br />
             <span className="text-primary-fixed">team vs team.</span>
           </h2>
@@ -217,7 +237,7 @@ function NoTeam() {
           </p>
           <Link
             to="/teams/create"
-            className="inline-flex items-center gap-2 mt-2 bg-kinetic-gradient text-on-primary-fixed px-8 py-4 rounded-xl font-headline font-bold uppercase tracking-widest shadow-xl shadow-primary/20"
+            className="inline-flex items-center gap-2 mt-2 bg-kinetic-gradient text-on-primary-fixed px-8 py-4 rounded-xl font-headline font-bold shadow-xl "
           >
             <Plus className="w-5 h-5" />
             Create a team
@@ -259,12 +279,12 @@ function JoinBattleForm() {
         placeholder="Battle code"
         aria-label="Battle code"
         maxLength={7}
-        className={`${fieldClass} min-w-0 h-14 font-headline font-bold tracking-[0.2em] sm:tracking-[0.3em] uppercase placeholder:normal-case placeholder:tracking-normal`}
+        className={`${fieldClass} min-w-0 h-14 font-headline font-bold `}
       />
       <button
         type="submit"
         disabled={busy || !code.trim()}
-        className="shrink-0 h-14 px-5 rounded-2xl bg-surface-container-highest text-primary font-headline font-black uppercase tracking-widest disabled:opacity-50 inline-flex items-center gap-2"
+        className="shrink-0 h-14 px-5 rounded-2xl bg-surface-container-highest text-primary font-headline font-black disabled:opacity-50 inline-flex items-center gap-2"
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
         Join
@@ -311,12 +331,12 @@ function CreateBattleForm({ onDone }: { onDone: () => void }) {
         animate={{ opacity: 1, y: 0 }}
         className="rounded-2xl bg-primary-container/10 border border-primary-container/30 p-5 space-y-3"
       >
-        <p className="font-headline font-black uppercase text-primary">Battle started!</p>
+        <p className="font-headline font-black text-primary">Battle started!</p>
         <p className="text-sm text-on-surface-variant">
           Send this code to the leaders of the teams you want to take on. They enter it here to join.
         </p>
         <CodeChip code={created} />
-        <button type="button" onClick={onDone} className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">
+        <button type="button" onClick={onDone} className="text-xs font-bold text-on-surface-variant">
           Done
         </button>
       </motion.div>
@@ -332,7 +352,7 @@ function CreateBattleForm({ onDone }: { onDone: () => void }) {
       className="rounded-2xl bg-surface-container p-5 space-y-4 border border-outline-variant/10"
     >
       <div className="flex justify-between items-center">
-        <p className="font-headline font-black text-xs uppercase tracking-widest text-primary">New battle</p>
+        <p className="font-headline font-black text-lg text-primary">New battle</p>
         <button type="button" onClick={onDone} aria-label="Close" className="text-on-surface-variant">
           <X className="w-4 h-4" />
         </button>
@@ -346,7 +366,7 @@ function CreateBattleForm({ onDone }: { onDone: () => void }) {
         className={fieldClass}
       />
       <div>
-        <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant mb-2">Win by most</p>
+        <p className="font-label text-[13px] text-on-surface-variant mb-2">Win by most</p>
         <div className="grid grid-cols-3 gap-2">
           {(Object.keys(METRIC_LABELS) as ChallengeMetric[]).map((m) => (
             <button
@@ -354,11 +374,11 @@ function CreateBattleForm({ onDone }: { onDone: () => void }) {
               type="button"
               aria-pressed={metric === m}
               onClick={() => setMetric(m)}
-              className={`h-11 rounded-xl text-xs font-black uppercase tracking-widest border transition-colors ${
-                metric === m
-                  ? "bg-primary-container text-on-primary-container border-transparent"
-                  : "bg-surface-container-high border-outline-variant/20 text-on-surface-variant"
-              }`}
+              className={`h-11 rounded-xl text-xs font-black border transition-colors ${
+ metric === m
+ ? "bg-primary-container text-on-primary-container border-transparent"
+ : "bg-surface-container-high border-outline-variant/20 text-on-surface-variant"
+ }`}
             >
               {METRIC_LABELS[m].label}
             </button>
@@ -367,18 +387,18 @@ function CreateBattleForm({ onDone }: { onDone: () => void }) {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label className="space-y-1">
-          <span className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant">Starts</span>
+          <span className="font-label text-[13px] text-on-surface-variant">Starts</span>
           <input type="date" value={startDate} min={today} onChange={(e) => setStartDate(e.target.value)} className={fieldClass} />
         </label>
         <label className="space-y-1">
-          <span className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant">Ends</span>
+          <span className="font-label text-[13px] text-on-surface-variant">Ends</span>
           <input type="date" value={endDate} min={startDate} onChange={(e) => setEndDate(e.target.value)} className={fieldClass} />
         </label>
       </div>
       <button
         type="submit"
         disabled={busy}
-        className="w-full h-12 rounded-xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black uppercase tracking-widest disabled:opacity-60 inline-flex items-center justify-center gap-2"
+        className="w-full h-12 rounded-xl bg-kinetic-gradient text-on-primary-fixed font-headline font-black disabled:opacity-60 inline-flex items-center justify-center gap-2"
       >
         {busy && <Loader2 className="w-4 h-4 animate-spin" />}
         Start battle
@@ -405,7 +425,7 @@ function CodeChip({ code }: { code: string }) {
       className="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-surface-container-highest border border-outline-variant/20"
       aria-label={`Copy battle code ${formatted}`}
     >
-      <span className="font-headline font-black tracking-[0.3em] text-lg text-primary">{formatted}</span>
+      <span className="font-headline font-black text-xl text-primary">{formatted}</span>
       {copied ? <Check className="w-4 h-4 text-primary" /> : <Copy className="w-4 h-4 text-on-surface-variant" />}
     </button>
   );
@@ -422,7 +442,7 @@ function timeLabel(c: Challenge, today: string): string {
   return `${left + 1} days left`;
 }
 
-function BattleCard({ challenge: c, myTeamId, index, today }: { challenge: Challenge; myTeamId: string; index: number; today: string }) {
+function BattleCard({ challenge: c, myTeamId, today }: { challenge: Challenge; myTeamId: string; today: string }) {
   const standings = c.standings.length
     ? c.standings
     : c.teamIds.map((teamId) => ({ teamId, teamName: "Team", total: 0, memberCount: 0 }));
@@ -434,23 +454,24 @@ function BattleCard({ challenge: c, myTeamId, index, today }: { challenge: Chall
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative bg-surface-container-highest/40 backdrop-blur-3xl rounded-[2.5rem] p-6 md:p-10 overflow-hidden shadow-2xl border border-outline-variant/10"
+      className="relative overflow-hidden rounded-[26px] bg-surface-container-low"
     >
-      <div className="absolute -right-6 -bottom-12 text-[12rem] font-headline font-black text-on-surface-variant/5 pointer-events-none select-none italic leading-none">
-        {String(index).padStart(2, "0")}
-      </div>
-
-      <div className="relative space-y-8">
+      {standings.length === 2 ? (
+        <div className="relative h-44">
+          <VersusPhotos compact />
+        </div>
+      ) : null}
+      <div className="relative space-y-6 p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="font-label text-[10px] uppercase tracking-[0.3em] text-primary-container font-black">
+            <p className="font-label text-[13px] text-primary-container font-black">
               Most {METRIC_LABELS[c.metric].label.toLowerCase()} wins
             </p>
-            <h3 className="font-headline font-black text-2xl md:text-3xl uppercase italic break-words">{c.name}</h3>
+            <h3 className="font-headline font-black text-3xl md:text-4xl italic break-words">{c.name}</h3>
           </div>
           <div className="flex items-center gap-2 bg-surface-container-highest px-4 py-2 rounded-full border border-outline-variant/20 shrink-0">
             <Timer className="w-4 h-4 text-error animate-pulse" />
-            <span className="font-label text-xs font-black tracking-widest uppercase">{timeLabel(c, today)}</span>
+            <span className="font-label text-xs font-black ">{timeLabel(c, today)}</span>
           </div>
         </div>
 
@@ -461,10 +482,10 @@ function BattleCard({ challenge: c, myTeamId, index, today }: { challenge: Chall
             {standings.map((s, i) => (
               <div key={s.teamId} className="space-y-2">
                 <div className="flex justify-between items-end gap-3">
-                  <p className={`font-headline font-black uppercase italic truncate ${s.teamId === myTeamId ? "text-primary-fixed" : ""}`}>
+                  <p className={`font-headline font-black italic truncate ${s.teamId === myTeamId ? "text-primary-fixed" : ""}`}>
                     <span className="text-on-surface-variant/50 mr-2">{i + 1}</span>
                     {s.teamName}
-                    {s.teamId === myTeamId && <span className="ml-2 text-[10px] tracking-widest">(you)</span>}
+                    {s.teamId === myTeamId && <span className="ml-2 text-[13px] ">(you)</span>}
                   </p>
                   <p className="font-headline font-black italic shrink-0">{formatMetric(s.total, c.metric)}</p>
                 </div>
@@ -472,7 +493,7 @@ function BattleCard({ challenge: c, myTeamId, index, today }: { challenge: Chall
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${(s.total / top) * 100}%` }}
-                    className={`h-full ${i === 0 ? "bg-kinetic-gradient" : "bg-surface-variant"}`}
+                    className={`h-full ${i === 0 ? "bg-steps" : "bg-surface-variant"}`}
                   />
                 </div>
               </div>
@@ -509,46 +530,27 @@ function HeadToHead({
   sum: number;
 }) {
   const share = sum > 0 ? Math.round((a.total / sum) * 100) : 50;
-  const Side = ({ s, lead }: { s: typeof a; lead: boolean }) => (
-    <div className="flex flex-col items-center text-center space-y-3 min-w-0 flex-1">
-      <div
-        className={`w-20 h-20 md:w-24 md:h-24 rounded-full p-1.5 ${
-          lead ? "bg-kinetic-gradient shadow-[0_0_30px_rgba(202,253,0,0.3)]" : "bg-surface-variant"
-        }`}
-      >
-        <div className="w-full h-full rounded-full bg-surface flex items-center justify-center font-headline font-black text-2xl uppercase">
-          {s.teamName.slice(0, 2)}
-        </div>
-      </div>
-      <div className="min-w-0 max-w-full">
-        <h4 className="font-headline font-black text-base md:text-lg uppercase italic break-words leading-tight">
-          {s.teamName}
-        </h4>
-        {s.teamId === myTeamId && (
-          <p className="text-[10px] font-black uppercase tracking-widest text-primary-container">Your team</p>
-        )}
-        <p className={`font-black text-[11px] uppercase tracking-[0.2em] mt-1 ${lead ? "text-primary-fixed" : "text-on-surface-variant"}`}>
-          {formatMetric(s.total, metric)}
-        </p>
-      </div>
-    </div>
-  );
+  const lead = Math.abs(a.total - b.total);
+  const ahead = a.total >= b.total ? a : b;
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <Side s={a} lead={a.total > b.total} />
-        <div className="text-4xl md:text-6xl font-headline font-black italic text-on-surface-variant/20 select-none shrink-0">VS</div>
-        <Side s={b} lead={b.total > a.total} />
+    <div>
+      <div className="flex justify-between gap-4">
+        {[a, b].map((s, i) => (
+          <div key={s.teamId} className={`min-w-0 ${i ? "text-right" : ""}`}>
+            <p className="break-words text-sm font-bold">
+              {s.teamName}
+              {s.teamId === myTeamId ? " (you)" : ""}
+            </p>
+            <p className="font-headline text-[28px]">{formatMetric(s.total, metric)}</p>
+          </div>
+        ))}
       </div>
-      <div className="space-y-2">
-        <div className="flex justify-between font-label text-[10px] font-black uppercase tracking-[0.3em] text-on-surface-variant">
-          <span className={a.total >= b.total ? "text-primary-fixed" : ""}>{share}%</span>
-          <span className={b.total > a.total ? "text-primary-fixed" : ""}>{100 - share}%</span>
-        </div>
-        <div className="h-4 w-full bg-surface-container-highest rounded-full overflow-hidden flex">
-          <motion.div initial={{ width: 0 }} animate={{ width: `${share}%` }} className="h-full bg-kinetic-gradient" />
-        </div>
+      <div className="mt-3 h-3.5 overflow-hidden rounded-full bg-error">
+        <motion.div initial={{ width: "50%" }} animate={{ width: `${share}%` }} className="h-full bg-steps" />
       </div>
+      <p className="mt-2.5 text-center text-sm text-on-surface-variant">
+        {lead === 0 ? "Neck and neck" : `${ahead.teamName} by ${formatMetric(lead, metric)}`}
+      </p>
     </div>
   );
 }
@@ -563,13 +565,13 @@ function FinishedRow({ challenge: c, myTeamId }: { challenge: Challenge; myTeamI
           {won ? <Crown className="w-5 h-5" /> : <Trophy className="w-5 h-5" />}
         </div>
         <div className="min-w-0">
-          <h4 className="font-headline font-black uppercase italic truncate">{c.name}</h4>
-          <p className="font-label text-[10px] uppercase tracking-widest text-on-surface-variant">
-            {winner ? `Winner: ${winner.teamName}` : "No result"} · ended {c.endDate}
+          <h4 className="font-headline font-black italic truncate">{c.name}</h4>
+          <p className="font-label text-[13px] text-on-surface-variant">
+            {winner ? `Winner: ${winner.teamName}` : "No result"} · ended {new Date(`${c.endDate}T12:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
           </p>
         </div>
       </div>
-      {winner && <p className="font-headline font-black italic text-sm shrink-0">{formatMetric(winner.total, c.metric)}</p>}
+      {winner && <p className="font-headline font-black italic text-lg shrink-0">{formatMetric(winner.total, c.metric)}</p>}
     </div>
   );
 }

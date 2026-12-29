@@ -1,5 +1,12 @@
 import { motion } from "framer-motion";
-import type { FitnessLevel, OnboardingProps } from "@/overhaul/src/types";
+import Photo, { type PhotoName } from "./Photo";
+import type { FitnessGoal, FitnessLevel, OnboardingProps } from "@/overhaul/src/types";
+
+const GOALS: { id: FitnessGoal; label: string; photo: PhotoName; at: string }[] = [
+  { id: "social-competition", label: "Beating my friends", photo: "lineup", at: "50% 40%" },
+  { id: "general-fitness", label: "Walking every day", photo: "road", at: "60% 50%" },
+  { id: "lose-weight", label: "Losing weight", photo: "legs", at: "20% 50%" },
+];
 
 const activityLevels: {
   id: FitnessLevel;
@@ -22,33 +29,35 @@ export default function OnboardingStep3({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-12"
+      className="space-y-6"
     >
-      {/* Progress + Header */}
-      <div className="mb-12">
-        <div className="flex justify-between items-end mb-4">
-          <span className="font-headline font-black text-4xl text-surface-container-highest tracking-tighter opacity-50">
-            03
-          </span>
-          <span className="font-label text-xs uppercase tracking-[0.3em] text-on-surface-variant">
-            Step 3 of 4
-          </span>
-        </div>
-        <div className="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
-          <div className="h-full bg-primary-container w-[75%] rounded-full" />
-        </div>
-      </div>
-
       <div>
-        <h2 className="font-headline font-extrabold text-4xl md:text-5xl leading-none tracking-tight text-on-surface mb-4">
-          What's your <span className="text-primary-fixed italic">current level?</span>
+        <h2 className="mb-2 font-headline text-[42px]">
+          What gets you moving?
         </h2>
       </div>
 
-      <form onSubmit={onContinue} className="space-y-10">
+      <form onSubmit={onContinue} className="space-y-6">
+        <div className="grid gap-3">
+          {GOALS.map(({ id, label, photo, at }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={metrics.goal === id}
+              onClick={() => onUpdateMetrics({ goal: id })}
+              className={`relative h-32 overflow-hidden rounded-[24px] border-[3px] text-left text-white ${
+                metrics.goal === id ? "border-steps" : "border-transparent"
+              }`}
+            >
+              <Photo name={photo} at={at} className="shade" />
+              <span className="absolute bottom-3 left-4 z-10 text-lg font-extrabold">{label}</span>
+            </button>
+          ))}
+        </div>
+
         {/* Activity Level */}
         <div>
-          <h3 className="font-headline font-bold text-xl mb-6">Experience Level</h3>
+          <h3 className="font-headline font-bold text-2xl mb-6">Experience Level</h3>
           <div className="space-y-3">
             {activityLevels.map((level) => (
               <label
@@ -90,20 +99,12 @@ export default function OnboardingStep3({
           </div>
         </div>
 
-        <div className="flex gap-4 pt-8">
-          <button
-            onClick={onBack}
-            type="button"
-            className="flex-1 py-5 rounded-full bg-surface-container-highest text-primary font-headline font-bold uppercase tracking-widest"
-          >
+        <div className="flex gap-2.5 pt-2">
+          <button type="button" onClick={onBack} className="btn btn-soft flex-1">
             Back
           </button>
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="flex-[2] py-5 rounded-full bg-kinetic-gradient text-on-primary-fixed font-headline font-black uppercase tracking-widest disabled:opacity-70"
-          >
-            {isLoading ? "Saving..." : "Continue"}
+          <button type="submit" disabled={isLoading} className="btn flex-[2]">
+            {isLoading ? "Saving…" : "Next"}
           </button>
         </div>
       </form>

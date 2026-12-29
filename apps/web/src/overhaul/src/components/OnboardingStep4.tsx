@@ -47,25 +47,10 @@ export default function OnboardingStep4({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -20 }}
-      className="space-y-12"
+      className="space-y-6"
     >
-      {/* Progress */}
-      <div className="mb-12">
-        <div className="flex justify-between items-end mb-4">
-          <span className="font-headline font-black text-4xl text-surface-container-highest tracking-tighter opacity-50">
-            04
-          </span>
-          <span className="font-label text-xs uppercase tracking-[0.3em] text-on-surface-variant">
-            Step 4 of 4
-          </span>
-        </div>
-        <div className="h-1.5 w-full bg-surface-container-highest rounded-full overflow-hidden">
-          <div className="h-full bg-primary-container w-full rounded-full" />
-        </div>
-      </div>
-
       <div>
-        <h2 className="font-headline font-extrabold text-4xl md:text-5xl leading-none tracking-tight text-on-surface mb-4">
+        <h2 className="mb-2 font-headline text-[42px]">
           Almost there. Let's connect.
         </h2>
         <p className="text-on-surface-variant text-lg max-w-md">
@@ -73,12 +58,12 @@ export default function OnboardingStep4({
         </p>
       </div>
 
-      <form onSubmit={onComplete} className="space-y-12">
+      <form onSubmit={onComplete} className="space-y-6">
         {/* Data Sync */}
         <div className="p-8 rounded-xl bg-surface-container-high relative overflow-hidden">
           <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
-              <h4 className="font-headline font-bold text-xl mb-1">Sync Your Data</h4>
+              <h4 className="font-headline font-bold text-2xl mb-1">Sync Your Data</h4>
               <p className="text-on-surface-variant text-sm">
                 Import your runs, steps, and heart rate automatically.
               </p>
@@ -90,7 +75,7 @@ export default function OnboardingStep4({
               className="w-full md:w-auto flex items-center justify-center gap-3 px-8 py-4 bg-surface-container-lowest text-on-surface rounded-full border border-outline-variant/20 hover:bg-surface-bright transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <RefreshCw className={`w-5 h-5 ${isConnectingGoogleFit ? "animate-spin" : "group-hover/btn:rotate-180 transition-transform duration-500"}`} />
-              <span className="font-label font-bold text-sm uppercase tracking-widest">
+              <span className="font-label font-bold text-sm ">
                 {isConnectingGoogleFit ? "Connecting..." : "Connect Google Health"}
               </span>
             </button>
@@ -100,7 +85,7 @@ export default function OnboardingStep4({
 
         {/* Notifications */}
         <div>
-          <h3 className="font-headline font-bold text-xl mb-6 flex items-center gap-2">
+          <h3 className="font-headline font-bold text-2xl mb-6 flex items-center gap-2">
             <span className="w-2 h-2 bg-primary rounded-full" />
             Notification Preferences
           </h3>
@@ -134,21 +119,12 @@ export default function OnboardingStep4({
           <p>Your data is encrypted and never shared without your consent.</p>
         </div>
 
-        {/* Final Navigation */}
-        <div className="flex items-center gap-4 pt-8">
-          <button
-            onClick={onBack}
-            type="button"
-            className="flex-1 py-5 rounded-full bg-surface-container-highest text-primary font-headline font-bold uppercase tracking-widest text-sm hover:bg-surface-variant active:scale-95 transition-all"
-          >
+        <div className="flex gap-2.5 pt-2">
+          <button type="button" onClick={onBack} className="btn btn-soft flex-1">
             Back
           </button>
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="flex-[2] py-5 rounded-full bg-kinetic-gradient text-on-primary-fixed font-headline font-black uppercase tracking-[0.2em] text-sm shadow-[0_20px_40px_rgba(202,253,0,0.2)] active:scale-95 transition-all disabled:opacity-70"
-          >
-            {isLoading ? "Starting..." : "Start My Journey"}
+          <button type="submit" disabled={isLoading} className="btn flex-[2]">
+            {isLoading ? "Saving…" : "Finish"}
           </button>
         </div>
       </form>

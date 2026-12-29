@@ -21,7 +21,7 @@ export default function LandingRoute() {
   }
 
   return (
-    <div className="overhaul dark min-h-screen">
+    <div className="min-h-screen">
       <AuthLanding
         onNavigate={onNav}
         onSuccess={() => navigate(postLoginPath(userProfile))}

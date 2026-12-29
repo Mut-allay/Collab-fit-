@@ -9,6 +9,21 @@ service cloud.firestore {
     // Users can only access their own user document
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Tracked runs show where someone goes, so only they can see them. They
+      // never count in competitions. Limits match apps/web/src/lib/runMath.ts.
+      match /runs/{runId} {
+        allow read, delete: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null && request.auth.uid == userId &&
+          request.resource.data.keys().hasOnly(['startedAt', 'durationMs', 'distanceMeters', 'steps',
+            'stepsEstimated', 'points']) &&
+          request.resource.data.startedAt is timestamp &&
+          request.resource.data.durationMs is number && request.resource.data.durationMs >= 0 &&
+          request.resource.data.distanceMeters is number && request.resource.data.distanceMeters >= 0 &&
+          request.resource.data.steps is number && request.resource.data.steps >= 0 &&
+          request.resource.data.stepsEstimated is bool &&
+          request.resource.data.points is list && request.resource.data.points.size() <= 500;
+      }
     }
     
     // Trainer profiles can be read by authenticated users, but only owned by trainers

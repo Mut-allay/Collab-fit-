@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { Progress } from "@/components/ui/progress";
+import BirthDateSelect from "@/components/BirthDateSelect";
+import { fieldCls, fieldLabelCls } from "./AuthSheet";
 import type { Gender, OnboardingProps } from "@/overhaul/src/types";
 
 export default function OnboardingStep1({
@@ -13,22 +14,10 @@ export default function OnboardingStep1({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="space-y-12"
+      className="space-y-6"
     >
       <div>
-        <div className="flex justify-between items-end mb-4">
-          <span className="font-headline font-black text-4xl text-surface-container-highest tracking-tighter opacity-50">
-            01
-          </span>
-          <span className="font-label text-xs uppercase tracking-[0.3em] text-on-surface-variant">
-            Step 1 of 4
-          </span>
-        </div>
-        <Progress value={25} className="h-1.5" />
-      </div>
-
-      <div>
-        <h2 className="font-headline font-extrabold text-4xl md:text-5xl leading-none tracking-tight text-on-surface mb-4">
+        <h2 className="mb-2 font-headline text-[42px]">
           Complete your profile
         </h2>
         <p className="text-on-surface-variant text-lg">
@@ -36,17 +25,18 @@ export default function OnboardingStep1({
         </p>
       </div>
 
-      <form onSubmit={onContinue} className="space-y-8">
+      <form onSubmit={onContinue} className="space-y-6">
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-5">
             <div>
-              <label className="block font-label text-sm mb-2 text-on-surface-variant">
+              <label htmlFor="gender" className={fieldLabelCls}>
                 Gender
               </label>
               <select
+                id="gender"
                 value={metrics.gender || ""}
                 onChange={(e) => onUpdateMetrics({ gender: e.target.value as Gender })}
-                className="w-full bg-surface-container-low p-5 rounded-2xl text-lg"
+                className={fieldCls}
                 disabled={isLoading}
               >
                 <option value="">Select</option>
@@ -57,34 +47,23 @@ export default function OnboardingStep1({
               </select>
             </div>
             <div>
-              <label className="block font-label text-sm mb-2 text-on-surface-variant">
-                Date of Birth
-              </label>
-              <input
-                type="date"
+              <p className="mb-2 text-sm font-bold">Date of birth</p>
+              <BirthDateSelect
                 value={metrics.dateOfBirth || ""}
-                onChange={(e) => onUpdateMetrics({ dateOfBirth: e.target.value })}
-                className="w-full bg-surface-container-low p-5 rounded-2xl text-lg"
+                onChange={(dateOfBirth) => onUpdateMetrics({ dateOfBirth })}
+                selectClassName={fieldCls}
                 disabled={isLoading}
               />
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-4 pt-4">
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex-1 py-5 rounded-full bg-surface-container-highest text-primary font-headline font-bold uppercase tracking-widest text-sm hover:bg-surface-variant active:scale-95 transition-all"
-          >
+        <div className="flex gap-2.5 pt-2">
+          <button type="button" onClick={onBack} className="btn btn-soft flex-1">
             Back
           </button>
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="flex-[2] py-5 rounded-full bg-kinetic-gradient text-on-primary-fixed font-headline font-black uppercase tracking-[0.2em] text-sm shadow-[0_20px_40px_rgba(202,253,0,0.2)] active:scale-95 transition-all disabled:opacity-70"
-          >
-            {isLoading ? "Saving..." : "Continue"}
+          <button type="submit" disabled={isLoading} className="btn flex-[2]">
+            {isLoading ? "Saving…" : "Next"}
           </button>
         </div>
       </form>
