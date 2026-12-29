@@ -40,8 +40,38 @@ describe("bars", () => {
 
   it("summarises only the range", () => {
     const s = summarize(days, "2026-12-01", "2026-12-31");
-    expect(s).toMatchObject({ steps: 12000, average: 6000, daysWithData: 2, best: { date: "2026-12-03" } });
+    expect(s).toMatchObject({ total: 12000, average: 6000, daysWithData: 2, best: { date: "2026-12-03" } });
     expect(summarize(days, "2025-01-01", "2025-01-31").average).toBeNull();
+  });
+});
+
+describe("calories and distance", () => {
+  const days = mergeDays(
+    [{ date: "2026-12-28", steps: 9000, calories: 400, distanceMeters: 6500 }],
+    {
+      "2026-12-28": { steps: 9000, calories: 450, distanceMeters: 6510 },
+      "2026-12-27": { steps: 12000, calories: 300, distanceMeters: 9500 },
+    }
+  );
+
+  it("charts and summarises the chosen metric", () => {
+    const values = (metric: "calories" | "distance") =>
+      buildBars("W", "2026-12-22", "2026-12-28", days, metric).slice(-2).map((b) => b.value);
+    expect(values("calories")).toEqual([300, 400]);
+    expect(values("distance")).toEqual([9500, 6500]);
+    expect(summarize(days, "2026-12-22", "2026-12-28", "calories")).toMatchObject({
+      total: 700,
+      average: 350,
+      best: { date: "2026-12-28", value: 400 },
+    });
+    expect(buildBars("Y", "2026-01-01", "2026-12-31", days, "distance")[11]?.value).toBe(8000);
+  });
+
+  it("checks sync per metric, ignoring differences too small to show", () => {
+    const day = days.get("2026-12-28")!;
+    expect(syncStatus("2026-12-28", day, today, "steps")).toBe("synced");
+    expect(syncStatus("2026-12-28", day, today, "calories")).toBe("behind");
+    expect(syncStatus("2026-12-28", day, today, "distance")).toBe("synced");
   });
 });
 

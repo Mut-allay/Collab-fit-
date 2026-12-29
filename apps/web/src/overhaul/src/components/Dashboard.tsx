@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Zap,
@@ -116,11 +117,10 @@ export default function Dashboard({
           <button
             type="button"
             onClick={() => onNavigate("steps")}
-            aria-label="See your steps history"
-            className="absolute inset-0 z-10 rounded-3xl"
+            aria-label="See your history"
+            className="absolute inset-0 rounded-3xl"
           />
-          <ChevronRight className="absolute top-5 right-4 w-5 h-5 text-on-surface-variant" aria-hidden />
-          <div className="relative flex items-center justify-center shrink-0 w-32 h-32 sm:w-44 sm:h-44">
+          <div className="relative pointer-events-none flex items-center justify-center shrink-0 w-32 h-32 sm:w-44 sm:h-44">
             <ActivityRingGroup
               size={176}
               strokeWidth={13}
@@ -141,40 +141,30 @@ export default function Dashboard({
             </div>
           </div>
 
-          <div className="flex-1 space-y-3 min-w-0">
-            <div className="flex items-center gap-3">
-              <Footprints className="w-4 h-4 text-primary-container shrink-0" />
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-                <span className="font-headline font-bold text-lg leading-none">
-                  {todaySteps.toLocaleString()}
+          <div className="relative flex-1 min-w-0 -my-2">
+            {(
+              [
+                ["steps", Footprints, "text-primary-container", todaySteps.toLocaleString(), `${stepsGoal.toLocaleString()} steps`],
+                ["calories", Flame, "text-error", todayCalories.toLocaleString(), `${caloriesGoal.toLocaleString()} kcal`],
+                ["distance", Route, "text-secondary", distKm.toFixed(1), `${distGoalKm.toFixed(1)} km`],
+              ] as const
+            ).map(([metric, Icon, color, value, goal]) => (
+              <Link
+                key={metric}
+                to={`/steps?metric=${metric}`}
+                aria-label={`${value} of ${goal} today. See ${metric} history`}
+                className="flex items-center gap-3 min-h-12 -mr-2 pr-2 rounded-xl active:bg-surface-container-highest"
+              >
+                <Icon className={`w-4 h-4 ${color} shrink-0`} />
+                <span className="flex-1 min-w-0 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
+                  <span className="font-headline font-bold text-lg leading-none">{value}</span>
+                  <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-wide sm:tracking-widest whitespace-nowrap">
+                    / {goal}
+                  </span>
                 </span>
-                <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-wide sm:tracking-widest whitespace-nowrap">
-                  / {stepsGoal.toLocaleString()} steps
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Flame className="w-4 h-4 text-error shrink-0" />
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-                <span className="font-headline font-bold text-lg leading-none">
-                  {todayCalories.toLocaleString()}
-                </span>
-                <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-wide sm:tracking-widest whitespace-nowrap">
-                  / {caloriesGoal.toLocaleString()} kcal
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Route className="w-4 h-4 text-secondary shrink-0" />
-              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-                <span className="font-headline font-bold text-lg leading-none">
-                  {distKm.toFixed(1)}
-                </span>
-                <span className="font-label text-[10px] text-on-surface-variant uppercase tracking-wide sm:tracking-widest whitespace-nowrap">
-                  / {distGoalKm.toFixed(1)} km
-                </span>
-              </div>
-            </div>
+                <ChevronRight className="w-4 h-4 shrink-0 text-on-surface-variant" aria-hidden />
+              </Link>
+            ))}
           </div>
         </motion.section>
 
