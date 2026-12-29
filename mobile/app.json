@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Fit & Lit",
+    "slug": "fit-and-lit",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0c0e0f",
+    "platforms": ["ios", "android"],
+    "extra": {
+      "webUrl": "https://fitspark-2--phone-lpjl9f4b.web.app"
+    }
+  }
+}
